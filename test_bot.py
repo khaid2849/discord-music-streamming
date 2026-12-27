@@ -1,6 +1,10 @@
 import importlib.metadata
+import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
+
+from aiohttp.test_utils import TestClient, TestServer
 
 import bot
 
@@ -57,6 +61,78 @@ class StreamingTest(unittest.IsolatedAsyncioTestCase):
         await bot.keep_streaming(channel)
         channel.connect.assert_not_awaited()
         voice.play.assert_not_called()
+
+
+def voice_channel(number, guild, allowed=True):
+    channel = mock.Mock(spec=bot.discord.VoiceChannel, id=number, guild=guild)
+    channel.name = f"room {number}"
+    channel.permissions_for.return_value = mock.Mock(view_channel=True, connect=True, speak=allowed)
+    channel.connect = mock.AsyncMock(return_value=voice_client(playing=True))
+    return channel
+
+
+@mock.patch.object(bot, "ensure_sink")
+@mock.patch.object(bot.discord, "FFmpegPCMAudio")
+class ChoiceTest(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.saved = Path(folder.name) / "choice"
+        self.guild = mock.Mock(voice_client=None)
+        self.home, self.other = voice_channel(1, self.guild), voice_channel(2, self.guild)
+        self.guild.voice_channels = [self.home, self.other, voice_channel(3, self.guild, allowed=False)]
+        self.client = mock.Mock(get_channel={1: self.home, 2: self.other}.get)
+
+    def stream(self):
+        return bot.Stream(self.client, 1, saved=self.saved)
+
+    def connected_to(self, channel):
+        voice = voice_client(playing=True)
+        voice.channel, voice.disconnect = channel, mock.AsyncMock()
+        self.guild.voice_client = voice
+        return voice
+
+    async def test_lists_only_channels_where_it_can_be_heard(self, _audio, _sink):
+        self.connected_to(self.other)
+        state = self.stream().state()
+        self.assertEqual([c["id"] for c in state["channels"]], ["1", "2"])
+        self.assertEqual(state["current"], "2")
+
+    async def test_switching_reconnects_in_the_new_channel(self, _audio, _sink):
+        voice = self.connected_to(self.home)
+        voice.disconnect.side_effect = lambda **_: setattr(self.guild, "voice_client", None)
+        await self.stream().choose("2")
+        voice.disconnect.assert_awaited_once_with(force=True)
+        self.other.connect.assert_awaited_once_with(self_deaf=True)
+
+    async def test_leaving_stays_left_even_after_a_restart(self, _audio, _sink):
+        voice = self.connected_to(self.home)
+        await self.stream().choose(None)
+        voice.disconnect.assert_awaited_once_with(force=True)
+        self.guild.voice_client = None
+        await self.stream().tick()
+        self.home.connect.assert_not_awaited()
+
+    async def test_joins_the_configured_channel_until_told_otherwise(self, _audio, _sink):
+        await self.stream().tick()
+        self.home.connect.assert_awaited_once_with(self_deaf=True)
+
+    async def test_refuses_channels_it_did_not_offer(self, _audio, _sink):
+        for wrong in ("3", "999", 2):
+            with self.assertRaises(ValueError):
+                await self.stream().choose(wrong)
+        self.assertFalse(self.saved.exists())
+
+    async def test_control_port_refuses_other_hosts_and_form_posts(self, _audio, _sink):
+        client = TestClient(TestServer(bot.control_app(self.stream(), "bot:1")))
+        await client.start_server()
+        self.addAsyncCleanup(client.close)
+        ok = await client.get("/voice", headers={"Host": "bot:1"})
+        self.assertEqual(ok.status, 200)
+        self.assertEqual((await client.get("/voice", headers={"Host": "evil:1"})).status, 403)
+        form = await client.post("/voice", headers={"Host": "bot:1"}, data="channel=2")
+        self.assertEqual(form.status, 415)
+        self.other.connect.assert_not_awaited()
 
 
 class VoiceEncryptionTest(unittest.TestCase):

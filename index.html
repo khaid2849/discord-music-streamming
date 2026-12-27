@@ -43,14 +43,17 @@
     grid-template-columns: 56px minmax(300px, 1fr) minmax(0, 1.2fr); grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas: "bar bar bar" "rail player side";
   }
-  .bar { grid-area: bar; display: flex; align-items: center; gap: 24px; padding-left: 20px; min-width: 0; }
+  .bar { grid-area: bar; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding-left: 20px; min-width: 0; }
   .brand { font-size: 32px; line-height: 1; white-space: nowrap; text-transform: uppercase; }
-  .search { display: flex; align-items: center; gap: 8px; flex: 1; max-width: 460px; min-width: 0; padding: 0 3px 0 14px; border: 2px solid var(--ink); border-radius: 999px; }
+  .search { display: flex; align-items: center; gap: 8px; flex: 1 1 250px; max-width: 460px; min-width: 0; padding: 0 3px 0 14px; border: 2px solid var(--ink); border-radius: 999px; }
   .search:focus-within { box-shadow: 0 0 0 3px #1a56ff; }
   .search input { flex: 1; min-width: 0; height: 40px; border: 0; background: transparent; outline: 0; }
   .search input::placeholder { color: var(--soft); }
   .search button { min-height: 36px; margin: 2px 0; }
-  .lang { margin-left: auto; border-radius: 10px; padding: 0; width: 46px; }
+  .voice { display: flex; align-items: center; gap: 6px; margin-left: auto; min-width: 0; }
+  .voice select { width: 220px; min-width: 0; height: 44px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 999px; background: transparent; font: inherit; color: inherit; text-overflow: ellipsis; cursor: pointer; }
+  .voice button:disabled, .voice select:disabled { opacity: .45; cursor: default; }
+  .lang { border-radius: 10px; padding: 0; width: 46px; }
 
   .rail { grid-area: rail; display: flex; flex-direction: column; align-items: center; gap: 26px; padding-top: 8px; }
   .rail button { color: #8c8c8c; }
@@ -118,7 +121,7 @@
   #queue li.dragging { background: #fff; box-shadow: 0 10px 26px rgb(0 0 0 / .25); }
   #queue li.dragging .grip { cursor: grabbing; }
 
-  .toast { position: fixed; z-index: 20; left: 50%; top: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100% - 24px); min-height: 50px; padding: 4px 6px 4px 22px; border: 2px solid #fff; border-radius: 26px; background: var(--ink); color: #fff; box-shadow: 0 14px 40px rgb(0 0 0 / .4); }
+  .toast { position: fixed; z-index: 20; left: 50%; bottom: 8px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100% - 24px); min-height: 50px; padding: 4px 6px 4px 22px; border: 2px solid #fff; border-radius: 26px; background: var(--ink); color: #fff; box-shadow: 0 14px 40px rgb(0 0 0 / .4); }
   .toast button { flex: none; border-color: #fff; background: #fff; color: var(--ink); }
   .toast:has(#notice:empty):has(#error:empty):has(#undo[hidden]) { opacity: 0; pointer-events: none; }
   #error:not(:empty) { color: #ffb4b4; }
@@ -138,9 +141,11 @@
   }
   @media (max-width: 760px) {
     .stage { display: flex; flex-direction: column; gap: 18px; margin: 0; height: auto; min-height: 100vh; border-radius: 0; padding: 14px 14px 24px; }
-    .bar { flex-wrap: wrap; gap: 10px; }
+    .bar { gap: 10px; }
     .brand { font-size: 24px; }
-    .lang { order: 2; }
+    .lang { order: 2; margin-left: auto; }
+    .voice { order: 4; flex: 1 0 100%; }
+    .voice select { flex: 1; }
     .search { order: 3; flex: 1 0 100%; max-width: none; }
     .player { max-width: none; }
     .deck { flex: none; container-type: inline-size; display: block; }
@@ -148,7 +153,7 @@
     .controls { gap: 30px; }
     .side { --cover: 140px; }
     .scroll { flex: none; max-height: 60vh; }
-    .toast { top: auto; bottom: 16px; }
+    .toast { bottom: 16px; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
 </style>
@@ -178,6 +183,11 @@
       <input type="search" id="q" placeholder="Song name or YouTube link" aria-label="Song name or YouTube link" data-i18n-placeholder data-i18n-label required>
       <button id="find" data-i18n>Search</button>
     </form>
+    <div class="voice" role="group" aria-label="Voice channel" data-i18n-label>
+      <select id="channel" aria-label="Voice channel" data-i18n-label disabled></select>
+      <button class="solid" id="join" disabled data-i18n>Join</button>
+      <button id="leave" disabled data-i18n>Leave</button>
+    </div>
     <button class="lang" data-lang></button>
   </header>
 
@@ -281,6 +291,10 @@ let found = [], queue = [], shownQueue = "", shownTitle = null, dragging = false
 // English is the key; a missing entry falls back to it.
 const VI = {
   "Music remote": "Điều khiển nhạc",
+  "Voice channel": "Kênh voice", "Join": "Vào", "Leave": "Rời", "Bot is offline": "Bot đang tắt",
+  "Joining…": "Đang vào kênh…", "Joined “{name}”.": "Bot đã vào “{name}”.", "Left the voice channel.": "Bot đã rời kênh voice.",
+  "Unknown voice channel": "Không có kênh voice này", "Could not join that channel": "Không vào được kênh đó",
+  "The Discord bot is not running": "Bot Discord đang không chạy",
   "Music categories": "Thể loại nhạc", "Shortcuts": "Lối tắt", "Home": "Trang chính",
   "Pick a category or search to see songs here.": "Chọn thể loại hoặc tìm kiếm để thấy bài hát ở đây.",
   "{n} songs waiting": "{n} bài đang chờ",
@@ -525,8 +539,44 @@ function drawProgress(id, ratio) {
   $("wave").setAttribute("aria-valuenow", Math.round(ratio * 100));
 }
 
+// What the bot reports, and the channel picked here but not joined yet.
+let voice = null, picked = null, shownChannels = "";
+function drawVoice() {
+  const list = $("channel");
+  const channels = voice ? voice.channels : [];
+  const key = JSON.stringify([lang, !!voice, channels]);
+  if (key !== shownChannels) { // rebuilding an open list would close it
+    shownChannels = key;
+    list.replaceChildren(...(voice ? channels.map(c => new Option(c.name, c.id)) : [new Option(t("Bot is offline"), "")]));
+  }
+  const chosen = [picked, voice && voice.current, channels[0] && channels[0].id].find(id => channels.some(c => c.id === id));
+  if (chosen && list.value !== chosen) list.value = chosen;
+  list.disabled = !channels.length;
+  $("join").disabled = !chosen || chosen === voice.current;
+  $("leave").disabled = !voice || !voice.current;
+}
+
+async function moveBot(control, channel) {
+  if (channel) say(t("Joining…"));
+  const left = voice && voice.current;
+  await run(control, async () => {
+    voice = await api("voice", { channel });
+    picked = channel ? null : left; // "Join" again goes back to the same room
+    drawVoice();
+    say(channel ? t("Joined “{name}”.", { name: $("channel").selectedOptions[0].text }) : t("Left the voice channel."));
+    if (control.disabled) $("channel").focus({ preventScroll: true }); // keep the keyboard's place
+  });
+  if ($("notice").textContent === t("Joining…")) say(""); // it failed, and the error says why
+}
+
+$("channel").onchange = () => { picked = $("channel").value; drawVoice(); };
+$("join").onclick = () => moveBot($("join"), $("channel").value);
+$("leave").onclick = () => moveBot($("leave"), null);
+
 async function refresh() {
   const state = await api("state");
+  voice = state.voice;
+  drawVoice();
   const player = state.player && state.player.video ? state.player : null;
   const playing = !!player && !player.paused;
   $("app").classList.toggle("playing", playing);
@@ -660,6 +710,7 @@ function translate() {
   $("status").textContent = t("Connecting…");
   headline("");
   drawQueue();
+  drawVoice();
   $("results").replaceChildren(...found.map(resultRow));
 }
 

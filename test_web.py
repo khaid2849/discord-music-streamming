@@ -1,6 +1,7 @@
 import unittest
 from unittest import mock
 
+from aiohttp import web as aioweb
 from aiohttp.test_utils import TestClient, TestServer
 
 import web
@@ -46,7 +47,21 @@ class ServerTest(unittest.IsolatedAsyncioTestCase):
         chrome = mock.Mock(start=mock.AsyncMock(), send=mock.AsyncMock())
         chrome.evaluate = mock.AsyncMock(return_value=None)
         self.player = web.Player(chrome)
-        server = TestServer(web.make_app(self.player, {"allowed:1", "public.example"}))
+        self.orders = []
+
+        async def voice(request):
+            if request.method == "POST":
+                self.orders.append(await request.json())
+                if self.orders[-1]["channel"] == "nope":
+                    return aioweb.json_response({"error": "Unknown voice channel"}, status=400)
+            return aioweb.json_response({"channels": [{"id": "1", "name": "room"}], "current": "1"})
+
+        fake = aioweb.Application()
+        fake.add_routes([aioweb.get("/voice", voice), aioweb.post("/voice", voice)])
+        self.bot = TestServer(fake)
+        await self.bot.start_server()
+        self.addAsyncCleanup(self.bot.close)
+        server = TestServer(web.make_app(self.player, {"allowed:1", "public.example"}, str(self.bot.make_url("/voice"))))
         self.client = TestClient(server)
         await self.client.start_server()
         self.addAsyncCleanup(self.client.close)
@@ -58,6 +73,21 @@ class ServerTest(unittest.IsolatedAsyncioTestCase):
         response = await self.client.get("/api/state", headers={"Host": "public.example"})
         self.assertEqual(response.status, 200)
         self.assertEqual((await self.post("/api/clear", json={})).status, 200)
+
+    async def test_voice_buttons_reach_the_bot(self):
+        self.player.chrome.evaluate.return_value = None
+        state = await (await self.client.get("/api/state", headers={"Host": "allowed:1"})).json()
+        self.assertEqual(state["voice"]["current"], "1")
+        self.assertEqual((await self.post("/api/voice", json={"channel": None})).status, 200)
+        self.assertEqual((await self.post("/api/voice", json={"channel": "nope"})).status, 400)
+        self.assertEqual(self.orders, [{"channel": None}, {"channel": "nope"}])
+
+    async def test_the_remote_still_works_while_the_bot_is_down(self):
+        self.player.chrome.evaluate.return_value = None
+        await self.bot.close()
+        response = await self.client.get("/api/state", headers={"Host": "allowed:1"})
+        self.assertIsNone((await response.json())["voice"])
+        self.assertEqual((await self.post("/api/voice", json={"channel": "1"})).status, 502)
 
     async def test_the_queue_cannot_grow_without_end(self):
         self.player.chrome.evaluate.return_value = {"video": True}  # busy, so nothing starts

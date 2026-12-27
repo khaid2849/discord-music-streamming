@@ -1,6 +1,6 @@
 # Bot "cái loa" cho Discord
 
-Bot tự vào một voice channel và phát lại mọi âm thanh đang phát trên máy Ubuntu. Không có lệnh.
+Bot tự vào một voice channel và phát lại mọi âm thanh đang phát trên máy Ubuntu. Không có lệnh chat.
 
 ## 1. Tạo bot (làm một lần, trên trình duyệt)
 
@@ -41,6 +41,10 @@ journalctl --user -u discord-stream -f    # xem log
 ```
 
 Dừng bot: `systemctl --user stop discord-stream`.
+
+Trên webapp có ô chọn kênh cùng nút **Vào** / **Rời**. `VOICE_CHANNEL_ID` là kênh mặc định và quyết định server nào được liệt kê;
+lựa chọn trên web được nhớ trong file `.voice_channel` (xoá file để về mặc định). Web ra lệnh cho bot qua cổng `BOT_PORT`
+(mặc định 8766), chỉ nghe trên `127.0.0.1`. Rời kênh không dừng nhạc và hàng đợi.
 Máy không có người ngồi đăng nhập thì bật auto-login cho user này.
 
 ## 5. Điều khiển YouTube từ máy khác (Remote Desktop)

@@ -283,7 +283,12 @@ class Player:
             raise web.HTTPNotFound()
 
 
-def make_app(player, allowed_hosts):
+def make_app(player, allowed_hosts, bot_url="http://127.0.0.1:8766/voice"):
+    async def bot(method, seconds, **kwargs):
+        timeout = aiohttp.ClientTimeout(total=seconds)
+        async with player.chrome.session.request(method, bot_url, timeout=timeout, **kwargs) as response:
+            return response.status, await response.json()
+
     @web.middleware
     async def guard(request, handler):
         # Host check stops DNS rebinding; the JSON type stops other sites posting here.
@@ -303,9 +308,23 @@ def make_app(player, allowed_hosts):
         return web.FileResponse(Path(__file__).with_name("index.html"))
 
     async def state(_request):
-        return web.json_response(
-            {"player": await player.chrome.evaluate(STATE_JS), "queue": player.queue}
-        )
+        try:
+            status, voice = await bot("GET", 2)
+        except (aiohttp.ClientError, TimeoutError, ValueError):
+            status, voice = 502, None
+        return web.json_response({
+            "player": await player.chrome.evaluate(STATE_JS),
+            "queue": player.queue,
+            "voice": voice if status == 200 else None,
+        })
+
+    async def voice(request):
+        data = await request.json()
+        try:
+            status, body = await bot("POST", 45, json={"channel": data.get("channel")})
+        except (aiohttp.ClientError, TimeoutError, ValueError):
+            status, body = 502, {"error": "The Discord bot is not running"}
+        return web.json_response(body, status=status)
 
     async def find(request):
         data = await request.json()
@@ -340,6 +359,7 @@ def make_app(player, allowed_hosts):
             web.get("/", index),
             web.get("/api/state", state),
             web.post("/api/search", find),
+            web.post("/api/voice", voice),
             web.post("/api/{name}", command),
         ]
     )
@@ -356,7 +376,7 @@ def main():
     channel, url = os.environ.get("ANNOUNCE_CHANNEL_ID"), os.environ.get("WEB_PUBLIC_URL")
     if channel and url:
         player.announcer = Announcer(os.environ["DISCORD_TOKEN"], channel, url)
-    app = make_app(player, hosts)
+    app = make_app(player, hosts, f"http://127.0.0.1:{os.environ.get('BOT_PORT') or 8766}/voice")
     web.run_app(app, host=host, port=port, access_log=None)
 
 

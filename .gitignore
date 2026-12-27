@@ -1,4 +1,5 @@
 .env
+.voice_channel
 .venv/
 __pycache__/
 .taste-skill/
