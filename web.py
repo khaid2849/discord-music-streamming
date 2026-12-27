@@ -158,6 +158,8 @@ class Player:
         self.queue = []  # shortcut: lost on restart, save to disk if that hurts
         self.current = None
         self.started = 0.0
+        self.volume = None
+        self.restore_volume = False
         self.lock = asyncio.Lock()
 
     def now(self):
@@ -167,6 +169,13 @@ class Player:
         await self.chrome.start()
         await self.chrome.send("Page.navigate", url=f"https://www.youtube.com/watch?v={item['id']}")
         self.current, self.started = item, self.now()
+        self.restore_volume = self.volume is not None  # a new page starts at YouTube's own level
+
+    async def apply_volume(self):
+        await self.chrome.evaluate(
+            f"(p => p && (p.unMute(), p.setVolume({self.volume})))"
+            "(document.getElementById('movie_player')); null"
+        )
 
     async def next(self):
         if self.queue:
@@ -185,10 +194,13 @@ class Player:
 
     async def tick(self):
         async with self.lock:
-            if not self.queue:
+            if not (self.queue or self.restore_volume):
                 return
             state = await self.chrome.evaluate(STATE_JS)
-            if state and should_advance(state, self.now() - self.started):
+            if state and state["video"] and self.restore_volume:
+                await self.apply_volume()
+                self.restore_volume = False
+            if self.queue and state and should_advance(state, self.now() - self.started):
                 await self.next()
 
     async def command(self, name, data):
@@ -204,11 +216,8 @@ class Player:
         elif name == "next":
             await self.next()
         elif name == "volume":
-            level = max(0, min(100, int(data["value"])))
-            await self.chrome.evaluate(
-                f"(p => p && (p.unMute(), p.setVolume({level})))"
-                "(document.getElementById('movie_player')); null"
-            )
+            self.volume = max(0, min(100, int(data["value"])))
+            await self.apply_volume()
         elif name == "remove":
             index = int(data["value"])
             # The queue may have moved since the page drew it, so the ID must still match.

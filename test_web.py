@@ -77,6 +77,15 @@ class ServerTest(unittest.IsolatedAsyncioTestCase):
         restored = await self.post("/api/queue", json={"items": [a], "at": 0})
         self.assertEqual((await restored.json())["queue"], [a, b, c])
 
+    async def test_chosen_volume_is_restored_on_the_next_song(self):
+        await self.post("/api/volume", json={"value": 40})
+        await self.post("/api/play", json=SONG)
+        self.player.chrome.evaluate.reset_mock()
+        self.player.chrome.evaluate.return_value = {"video": True}
+        await self.player.tick()
+        self.assertIn("setVolume(40)", self.player.chrome.evaluate.await_args.args[0])
+        self.assertFalse(self.player.restore_volume)
+
     async def test_bad_id_is_a_client_error(self):
         self.assertEqual((await self.post("/api/play", json={"id": "nope"})).status, 400)
 
