@@ -18,6 +18,8 @@ import aiohttp
 import yt_dlp
 from aiohttp import web
 
+from announce import Announcer
+
 CDP = "http://127.0.0.1:9222"
 PROFILE = Path.home() / ".config" / "discord-music-chrome"
 VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
@@ -167,6 +169,7 @@ class Player:
         self.started = 0.0
         self.volume = None
         self.restore_volume = False
+        self.announcer = None
         self.lock = asyncio.Lock()
 
     def now(self):
@@ -201,7 +204,7 @@ class Player:
 
     async def tick(self):
         async with self.lock:
-            if not (self.queue or self.restore_volume):
+            if not (self.queue or self.restore_volume or self.announcer):
                 return
             state = await self.chrome.evaluate(STATE_JS)
             if state and state["video"] and self.restore_volume:
@@ -209,6 +212,23 @@ class Player:
                 self.restore_volume = False
             if self.queue and state and should_advance(state, self.now() - self.started):
                 await self.next()
+                return  # the state read above belongs to the song just left
+        await self.announce(state)
+
+    async def announce(self, state):
+        """Outside the lock: a slow Discord must not hold up the buttons."""
+        if not (self.announcer and state and state["video"] and state["id"]) or state["ad"]:
+            return
+        loading = self.current is not None and self.now() - self.started < GRACE
+        if loading and state["id"] != self.current["id"]:
+            return  # still the previous page
+        try:
+            await self.announcer.update(
+                (state["id"], self.started), not (state["paused"] or state["ended"]),
+                state["title"], self.queue[0]["title"] if self.queue else None,
+            )
+        except (aiohttp.ClientError, TimeoutError) as error:
+            log.warning("Discord announcement failed: %s", error)
 
     async def command(self, name, data):
         if name == "play":
@@ -328,6 +348,8 @@ def make_app(player, allowed_hosts, answer):
 
         async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=10)) as session:
             player.chrome.session = session
+            if player.announcer:
+                player.announcer.session = session
             task = asyncio.create_task(watch())
             yield
             task.cancel()
@@ -354,7 +376,11 @@ def main():
     if not answer:  # the page may be public, so never start open
         raise SystemExit("Đặt WEB_ANSWER trong .env")
     hosts = {f"{host}:{port}", os.environ.get("WEB_PUBLIC_HOST") or f"{host}:{port}"}
-    app = make_app(Player(Chrome()), hosts, answer)
+    player = Player(Chrome())
+    channel, url = os.environ.get("ANNOUNCE_CHANNEL_ID"), os.environ.get("WEB_PUBLIC_URL")
+    if channel and url:
+        player.announcer = Announcer(os.environ["DISCORD_TOKEN"], channel, url)
+    app = make_app(player, hosts, answer)
     web.run_app(app, host=host, port=port, access_log=None)
 
 

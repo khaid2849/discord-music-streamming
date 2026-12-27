@@ -123,6 +123,18 @@ Gỡ: xoá file đó trong `/etc/opt/chrome/policies/managed/` rồi khởi đ�
 - Trong **Settings → Sound**, output phải là `discord_stream` (hoặc "Null Output"), âm lượng không bị tắt.
 - Trên Discord, chuột phải bot, kiểm tra âm lượng người dùng.
 
+## Thông báo bài hát vào Discord
+
+Đặt trong `.env` rồi khởi động lại `discord-web`:
+
+```
+ANNOUNCE_CHANNEL_ID=<ID text channel>
+WEB_PUBLIC_URL=https://<WEB_PUBLIC_HOST>/music/
+```
+
+Bot cần quyền **View Channel** và **Send Messages** ở channel đó. Mỗi bài mới là một tin nhắn;
+khi hàng đợi đổi thì dòng "Tiếp theo" được sửa ngay trên tin đó.
+
 ## Kiểm thử
 
 ```bash
