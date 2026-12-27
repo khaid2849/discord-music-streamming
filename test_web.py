@@ -1,4 +1,3 @@
-import unicodedata
 import unittest
 from unittest import mock
 
@@ -42,58 +41,29 @@ class InputTest(unittest.TestCase):
                 web.track({"id": bad})
 
 
-ANSWER = "bí mật"
-
-
 class ServerTest(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         chrome = mock.Mock(start=mock.AsyncMock(), send=mock.AsyncMock())
         chrome.evaluate = mock.AsyncMock(return_value=None)
         self.player = web.Player(chrome)
-        server = TestServer(web.make_app(self.player, {"allowed:1", "public.example"}, ANSWER))
+        server = TestServer(web.make_app(self.player, {"allowed:1", "public.example"}))
         self.client = TestClient(server)
         await self.client.start_server()
         self.addAsyncCleanup(self.client.close)
-        self.cookie = (await self.answer(ANSWER)).cookies["nhac"].value
-        self.client.session.cookie_jar.clear()
-
-    async def answer(self, text, client="1.1.1.1", **headers):
-        headers = {"Host": "public.example", "X-Forwarded-For": client, **headers}
-        return await self.client.post("/api/login", headers=headers, json={"answer": text})
 
     async def post(self, path, host="allowed:1", **kwargs):
-        headers = {"Host": host, "Cookie": f"nhac={self.cookie}"}
-        return await self.client.post(path, headers=headers, **kwargs)
+        return await self.client.post(path, headers={"Host": host}, **kwargs)
 
-    async def test_api_needs_the_cookie_but_the_page_does_not(self):
-        for cookie in (None, "nhac=wrong", "nhac="):
-            headers = {"Host": "public.example", **({"Cookie": cookie} if cookie else {})}
-            for method, path in (("GET", "/api/state"), ("POST", "/api/play")):
-                response = await self.client.request(method, path, headers=headers, json=SONG)
-                self.assertEqual(response.status, 401, (cookie, path))
-        self.player.chrome.send.assert_not_awaited()
-        self.assertEqual((await self.client.get("/", headers={"Host": "public.example"})).status, 200)
-
-    async def test_answer_ignores_case_spacing_and_unicode_form(self):
-        typed = "  " + unicodedata.normalize("NFD", ANSWER).upper() + " "
-        response = await self.answer(typed, **{"X-Forwarded-Proto": "https"})
+    async def test_no_question_before_using_the_remote(self):
+        response = await self.client.get("/api/state", headers={"Host": "public.example"})
         self.assertEqual(response.status, 200)
-        header = response.headers["Set-Cookie"]
-        for flag in ("HttpOnly", "Secure", "SameSite=Strict"):
-            self.assertIn(flag, header)
-        # No Path, so the browser keeps it to .../api/ and never sends it to other apps on the host.
-        self.assertNotIn("Path=", header)
+        self.assertEqual((await self.post("/api/clear", json={})).status, 200)
 
-    async def test_wrong_answers_are_limited_per_client_and_in_total(self):
-        for _ in range(web.PER_CLIENT):
-            self.assertEqual((await self.answer("sai")).status, 401)
-        self.assertEqual((await self.answer(ANSWER)).status, 429)
-        self.assertEqual((await self.answer(ANSWER, client="2.2.2.2")).status, 200)
-        for number in range(web.TOTAL - web.PER_CLIENT):
-            await self.answer("sai", client=f"10.0.0.{number}")
-        self.assertEqual((await self.answer(ANSWER, client="3.3.3.3")).status, 429)
-        with mock.patch.object(web.time, "monotonic", return_value=web.time.monotonic() + web.WINDOW + 1):
-            self.assertEqual((await self.answer(ANSWER)).status, 200)
+    async def test_the_queue_cannot_grow_without_end(self):
+        self.player.chrome.evaluate.return_value = {"video": True}  # busy, so nothing starts
+        for _ in range(web.QUEUE_LIMIT // 200 + 1):
+            await self.post("/api/queue", json={"items": [SONG] * 200})
+        self.assertEqual(len(self.player.queue), web.QUEUE_LIMIT)
 
     async def test_blocks_other_hosts_and_form_posts(self):
         self.assertEqual((await self.post("/api/clear", host="evil:1", json={})).status, 403)

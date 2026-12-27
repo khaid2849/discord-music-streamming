@@ -49,7 +49,6 @@
   .brand .mark { width: 46px; height: 46px; fill: none; }
   .mark path:first-of-type { fill: #fff; }
   .lang { margin-left: auto; min-height: 48px; width: 48px; padding: 0; }
-  .gate .lang { position: absolute; z-index: 3; top: 32px; right: 40px; }
   .orbit { position: absolute; z-index: 0; left: 52%; top: 56%; width: min(62vh, 46vw); aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; }
   .ring, .disc { position: absolute; border-radius: 50%; }
   .ring {
@@ -141,15 +140,6 @@
   .toast:has(#notice:empty):has(#error:empty):has(#undo[hidden]) { opacity: 0; pointer-events: none; }
   #error:not(:empty) { color: #a3152b; }
 
-  .gate { display: flex; flex-direction: column; }
-  .gate .orbit { left: 68%; }
-  .gate .question { position: relative; z-index: 2; width: min(460px, 100%); margin: auto 0; }
-  .gate h1 { font-size: clamp(2.6rem, 6.5vw, 6.4rem); font-weight: 800; line-height: .98; letter-spacing: -.04em; }
-  .gate label { display: block; margin: 18px 0; font-size: 1rem; }
-  .gate form { display: flex; gap: 8px; }
-  .gate input { flex: 1; min-width: 0; height: 52px; padding: 0 22px; border: 0; border-radius: 999px; background: #fff; color: var(--dark); }
-  .gate button { min-height: 52px; padding: 0 28px; background: var(--dark); }
-  #loginError { margin-top: 12px; font-weight: 700; color: #ffd0d0; }
 
   @media (max-width: 999px) {
     #app { grid-template-columns: minmax(0, 1fr) clamp(300px, 40vw, 380px); grid-template-rows: auto minmax(0, 3fr) minmax(0, 2fr); grid-template-areas: "bar bar" "player find" "player queue"; }
@@ -158,15 +148,12 @@
     body { background: #1a2133; }
     .stage { margin: 0; height: auto; min-height: 100vh; border-radius: 0; padding: 16px 16px 24px; }
     #app { display: flex; flex-direction: column; gap: 18px; height: auto; padding: 16px 12px 24px; }
-    .gate .brand span { display: inline; }
-    .gate .lang { top: 16px; right: 16px; }
     .brand .mark { width: 34px; height: 34px; }
     .art { flex: none; height: min(68vw, 320px); }
     .headline h1 { font-size: clamp(1.8rem, 8vw, 2.6rem); }
     .headline h1.long { font-size: clamp(1.4rem, 6vw, 2rem); }
     .scroll { max-height: 60vh; }
     .toast { top: auto; bottom: 16px; }
-    .gate .orbit { position: absolute; left: 80%; top: 14%; transform: translate(-50%, -50%); margin: 0; opacity: .7; width: min(68vw, 320px); }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
 </style>
@@ -185,22 +172,7 @@
   <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 4.500 20 2v14.500a3.500 3.500 0 1 1-2-3.160V6.500l-7 1.600v10.400a3.500 3.500 0 1 1-2-3.160z"/></symbol>
 </svg>
 
-<section class="stage gate" id="gate" hidden>
-  <button class="lang" data-lang></button>
-  <div class="brand"><svg aria-hidden="true" class="mark" viewBox="0 0 64 64"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6fcb"/><stop offset=".5" stop-color="#7a63e8"/><stop offset="1" stop-color="#3cc9e0"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#g1)"/><path fill="#fff" d="M14 25h8l12-10v34L22 39h-8z"/><path fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" d="M40 24q7 8 0 16M47 18q12 14 0 28"/></svg><span>đâu đâu<br>cũng là em</span></div>
-  <div class="orbit" aria-hidden="true"><span class="ring"></span><span class="ring two"></span><span class="disc"><svg><use href="#i-music"/></svg></span></div>
-  <div class="question">
-    <h1>Cứ yêu<br>đi*</h1>
-    <label for="answer" data-i18n>Fill in the missing word to use the bot: “Cứ yêu đi, cứ ... đi”</label>
-    <form id="login">
-      <input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Missing word" data-i18n-placeholder required>
-      <button id="enter" data-i18n>Enter</button>
-    </form>
-    <p id="loginError" role="alert" hidden></p>
-  </div>
-</section>
-
-<main class="stage" id="app" hidden>
+<main class="stage" id="app">
   <header class="bar">
     <div class="brand"><svg aria-hidden="true" class="mark" viewBox="0 0 64 64"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6fcb"/><stop offset=".5" stop-color="#7a63e8"/><stop offset="1" stop-color="#3cc9e0"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#g2)"/><path fill="#fff" d="M14 25h8l12-10v34L22 39h-8z"/><path fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" d="M40 24q7 8 0 16M47 18q12 14 0 28"/></svg><span>đâu đâu<br>cũng là em</span></div>
     <button class="lang" data-lang></button>
@@ -286,8 +258,7 @@ let found = [], queue = [], shownQueue = "", shownTitle = null, dragging = false
 
 // English is the key; a missing entry falls back to it.
 const VI = {
-  "Fill in the missing word to use the bot: “Cứ yêu đi, cứ ... đi”": "Điền từ còn thiếu trong cụm từ sau để truy cập sử dụng tính năng của bot: “Cứ yêu đi, cứ ... đi”",
-  "Missing word": "Từ còn thiếu", "Enter": "Vào", "Music remote": "Điều khiển nhạc",
+  "Music remote": "Điều khiển nhạc",
   "Find music": "Tìm nhạc", "Queue": "Hàng đợi", "Player": "Trình phát",
   "Nothing playing": "Chưa phát gì", "Connecting…": "Đang kết nối…", "Waiting for a song": "Đang chờ bài",
   "Playing an ad": "Đang chạy quảng cáo", "Playing": "Đang phát", "Paused": "Tạm dừng",
@@ -309,9 +280,8 @@ const VI = {
   "No songs found. Try another name or paste a link.": "Không tìm thấy bài nào. Thử tên khác hoặc dán link.",
   "V-Pop": "Nhạc trẻ", "Viet rap": "Rap Việt",
   "Only YouTube links are accepted": "Chỉ nhận link YouTube", "Invalid song ID": "ID bài hát không hợp lệ",
-  "Could not open Chrome": "Không mở được Chrome", "Answer the question first": "Cần trả lời câu hỏi",
-  "Too many wrong answers, try again in 10 minutes": "Sai nhiều lần quá, thử lại sau 10 phút",
-  "Not quite, try again": "Chưa đúng, thử lại", "Error": "Lỗi",
+  "Could not open Chrome": "Không mở được Chrome",
+  "Error": "Lỗi",
 };
 let lang = localStorage.getItem("lang") === "vi" ? "vi" : "en";
 const t = (key, values = {}) => (lang === "vi" && VI[key] || key).replace(/\{(\w+)\}/g, (_, name) => values[name]);
@@ -331,16 +301,8 @@ async function api(path, body) {
     body: JSON.stringify(body),
   });
   const data = await response.json().catch(() => ({ error: t("Error") + " " + response.status }));
-  if (response.status === 401 && path !== "login") show(false);
   if (!response.ok) throw new Error(t(data.error));
   return data;
-}
-
-function show(unlocked) {
-  const wasLocked = !$("gate").hidden;
-  $("app").hidden = !unlocked;
-  $("gate").hidden = unlocked;
-  if (!unlocked && !wasLocked) $("answer").focus();
 }
 
 function say(text, undoWork = null) {
@@ -527,7 +489,6 @@ $("cover").onload = () => {
 
 async function refresh() {
   const state = await api("state");
-  show(true);
   const player = state.player && state.player.video ? state.player : null;
   const playing = !!player && !player.paused;
   $("app").classList.toggle("playing", playing);
@@ -588,20 +549,6 @@ $("search").onsubmit = event => {
   search($("find"), $("q").value);
 };
 
-$("login").onsubmit = async event => {
-  event.preventDefault();
-  $("loginError").hidden = true;
-  try {
-    await api("login", { answer: $("answer").value });
-    $("answer").value = "";
-    await refresh();
-  } catch (error) {
-    $("loginError").textContent = error.message;
-    $("loginError").hidden = false;
-    $("answer").select();
-  }
-};
-
 $("close").onclick = () => { $("found").hidden = true; $("q").focus(); };
 $("addAll").onclick = () => run($("addAll"), async () => {
   await api("queue", { items: found });
@@ -650,7 +597,7 @@ function translate() {
   shownTitle = null;
   shownQueue = "";
   say("");
-  $("error").textContent = $("loginError").textContent = "";
+  $("error").textContent = "";
   $("status").textContent = t("Connecting…");
   $("barTitle").textContent = t("Nothing playing");
   headline("");
@@ -663,11 +610,11 @@ for (const control of document.querySelectorAll("[data-lang]")) {
     lang = lang === "en" ? "vi" : "en";
     localStorage.setItem("lang", lang);
     translate();
-    if ($("gate").hidden) refresh().catch(lost);
+    refresh().catch(lost);
   };
 }
 translate();
-setInterval(() => { if ($("gate").hidden) refresh().catch(lost); }, 2000);
+setInterval(() => refresh().catch(lost), 2000);
 refresh().catch(lost);
 </script>
 </body>

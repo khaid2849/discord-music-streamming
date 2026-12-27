@@ -1,16 +1,12 @@
 """Web remote: search with yt-dlp, play the result in Chrome on this machine."""
 
 import asyncio
-import hmac
 import json
 import logging
 import os
 import re
-import secrets
 import shutil
 import subprocess
-import time
-import unicodedata
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -25,9 +21,7 @@ PROFILE = Path.home() / ".config" / "discord-music-chrome"
 VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
 YOUTUBE_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be"}
 GRACE = 8  # seconds a new page gets to load before the queue may move on
-# Wrong answers allowed per WINDOW seconds: the answer is one word, so guessing must be slow.
-WINDOW, PER_CLIENT, TOTAL = 600, 5, 30
-COOKIE = "nhac"
+QUEUE_LIMIT = 1000  # anyone with the link can add songs
 log = logging.getLogger("web-remote")
 
 STATE_JS = """(() => {
@@ -224,6 +218,7 @@ class Player:
     async def add(self, items, at=None):
         at = len(self.queue) if at is None else max(0, int(at))
         self.queue[at:at] = items
+        del self.queue[QUEUE_LIMIT:]
         state = await self.chrome.evaluate(STATE_JS)
         loading = self.current is not None and self.now() - self.started < GRACE
         if self.queue and not loading and not (state and state["video"]):
@@ -288,36 +283,7 @@ class Player:
             raise web.HTTPNotFound()
 
 
-def normalize(text):
-    return unicodedata.normalize("NFC", text).strip().casefold().encode()
-
-
-class Gate:
-    """The security question: remembers wrong answers and issues the session cookie value."""
-
-    def __init__(self, answer):
-        self.answer = normalize(answer)
-        self.token = secrets.token_urlsafe(32)  # new on every start, so a restart asks again
-        self.failures = []  # (time, client)
-
-    def passed(self, cookie):
-        return hmac.compare_digest(cookie.encode(), self.token.encode())
-
-    def blocked(self, client):
-        since = time.monotonic() - WINDOW
-        self.failures = [f for f in self.failures if f[0] > since]
-        return len(self.failures) >= TOTAL or sum(f[1] == client for f in self.failures) >= PER_CLIENT
-
-    def try_answer(self, text, client):
-        if hmac.compare_digest(normalize(text), self.answer):
-            return True
-        self.failures.append((time.monotonic(), client))
-        return False
-
-
-def make_app(player, allowed_hosts, answer):
-    gate = Gate(answer)
-
+def make_app(player, allowed_hosts):
     @web.middleware
     async def guard(request, handler):
         # Host check stops DNS rebinding; the JSON type stops other sites posting here.
@@ -326,30 +292,12 @@ def make_app(player, allowed_hosts, answer):
         if request.method == "POST" and request.content_type != "application/json":
             raise web.HTTPUnsupportedMediaType()
         try:
-            if request.path not in ("/", "/api/login") and not gate.passed(request.cookies.get(COOKIE, "")):
-                return web.json_response({"error": "Answer the question first"}, status=401)
             return await handler(request)
         except (ValueError, KeyError, TypeError) as error:
             return web.json_response({"error": str(error)}, status=400)
         except (yt_dlp.utils.DownloadError, aiohttp.ClientError, ConnectionError) as error:
             log.warning("%s failed: %s", request.path, error)
             return web.json_response({"error": str(error)}, status=502)
-
-    async def login(request):
-        data = await request.json()
-        # Behind Tailscale every connection is local; the visitor is the last forwarded address.
-        client = request.headers.get("X-Forwarded-For", request.remote or "").split(",")[-1].strip()
-        if gate.blocked(client):
-            return web.json_response({"error": "Too many wrong answers, try again in 10 minutes"}, status=429)
-        if not gate.try_answer(str(data["answer"]), client):
-            log.warning("Wrong answer from %s", client)
-            return web.json_response({"error": "Not quite, try again"}, status=401)
-        response = web.json_response({})
-        response.set_cookie(
-            COOKIE, gate.token, max_age=30 * 86400, path="", httponly=True, samesite="Strict",
-            secure=request.headers.get("X-Forwarded-Proto") == "https",
-        )
-        return response
 
     async def index(_request):
         return web.FileResponse(Path(__file__).with_name("index.html"))
@@ -391,7 +339,6 @@ def make_app(player, allowed_hosts, answer):
         [
             web.get("/", index),
             web.get("/api/state", state),
-            web.post("/api/login", login),
             web.post("/api/search", find),
             web.post("/api/{name}", command),
         ]
@@ -404,15 +351,12 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     host = os.environ.get("WEB_HOST") or "127.0.0.1"
     port = int(os.environ.get("WEB_PORT") or 8765)
-    answer = os.environ.get("WEB_ANSWER")
-    if not answer:  # the page may be public, so never start open
-        raise SystemExit("Đặt WEB_ANSWER trong .env")
     hosts = {f"{host}:{port}", os.environ.get("WEB_PUBLIC_HOST") or f"{host}:{port}"}
     player = Player(Chrome())
     channel, url = os.environ.get("ANNOUNCE_CHANNEL_ID"), os.environ.get("WEB_PUBLIC_URL")
     if channel and url:
         player.announcer = Announcer(os.environ["DISCORD_TOKEN"], channel, url)
-    app = make_app(player, hosts, answer)
+    app = make_app(player, hosts)
     web.run_app(app, host=host, port=port, access_log=None)
 
 
