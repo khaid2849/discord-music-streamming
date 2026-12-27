@@ -278,6 +278,10 @@ class Player:
             # The queue may have moved since the page drew it, so the ID must still match.
             if 0 <= index < len(self.queue) and self.queue[index]["id"] == data.get("id"):
                 del self.queue[index]
+        elif name == "move":
+            index, to = int(data["value"]), int(data["to"])
+            if 0 <= index < len(self.queue) and self.queue[index]["id"] == data.get("id"):
+                self.queue.insert(max(0, to), self.queue.pop(index))
         elif name == "clear":
             self.queue.clear()
         else:

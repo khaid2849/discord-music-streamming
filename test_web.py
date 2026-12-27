@@ -127,6 +127,20 @@ class ServerTest(unittest.IsolatedAsyncioTestCase):
         self.assertIn("setVolume(40)", self.player.chrome.evaluate.await_args.args[0])
         self.assertFalse(self.player.restore_volume)
 
+    async def test_move_reorders_and_refuses_a_stale_position(self):
+        a, b, c = ({"id": letter * 11, "title": letter} for letter in "abc")
+        self.player.chrome.evaluate.return_value = {"video": True}  # busy, so nothing starts
+        await self.post("/api/queue", json={"items": [a, b, c]})
+
+        async def move(value, to, song):
+            response = await self.post("/api/move", json={"value": value, "to": to, "id": song["id"]})
+            return (await response.json())["queue"]
+
+        self.assertEqual(await move(2, 0, c), [c, a, b])
+        self.assertEqual(await move(0, 2, c), [a, b, c])
+        self.assertEqual(await move(0, 2, b), [a, b, c], "the page's list was out of date")
+        self.assertEqual(await move(9, 0, a), [a, b, c])
+
     async def test_bad_id_is_a_client_error(self):
         self.assertEqual((await self.post("/api/play", json={"id": "nope"})).status, 400)
 
