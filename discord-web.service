@@ -1,0 +1,14 @@
+[Unit]
+Description=Web remote for YouTube on this machine
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+WorkingDirectory=%h/discord-music-bot
+EnvironmentFile=%h/discord-music-bot/.env
+ExecStart=%h/discord-music-bot/.venv/bin/python web.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

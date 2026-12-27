@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Điều khiển nhạc</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --paper: light-dark(#f4f5f6, #121315);
+    --surface: light-dark(#ffffff, #1c1e21);
+    --ink: light-dark(#17181a, #eef0f2);
+    --soft: light-dark(#5a5f66, #a2a8b0);
+    --fill: light-dark(#e8eaed, #2a2d31);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; }
+  [hidden] { display: none !important; }
+  h1, h2, p, ul { margin: 0; }
+  h1 { font-size: 1.35rem; line-height: 1.3; overflow-wrap: anywhere; }
+  h2 { font-size: 1.05rem; margin-right: auto; }
+  .soft { color: var(--soft); font-size: .875rem; font-variant-numeric: tabular-nums; }
+
+  button, input { font: inherit; color: inherit; }
+  button {
+    min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px;
+    background: var(--fill); font-weight: 600; cursor: pointer; touch-action: manipulation;
+  }
+  button.main { background: var(--ink); color: var(--paper); }
+  button:hover { filter: brightness(.95); }
+  button[aria-busy] { opacity: .55; cursor: progress; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  main {
+    display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+    gap: 32px; align-items: start; max-width: 1080px; margin: 0 auto; padding: 24px;
+  }
+  .now { position: sticky; top: 24px; display: grid; gap: 12px; padding: 16px; border-radius: 16px; background: var(--surface); }
+  .cover { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; background: var(--fill); }
+  progress { width: 100%; height: 6px; border: 0; border-radius: 3px; overflow: hidden; background: var(--fill); }
+  progress::-webkit-progress-bar { background: var(--fill); }
+  progress::-webkit-progress-value { background: var(--ink); }
+  progress::-moz-progress-bar { background: var(--ink); }
+  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .volume { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+  input[type=range] { flex: 1; min-width: 0; accent-color: var(--ink); }
+
+  .browse { display: grid; gap: 24px; min-width: 0; }
+  form { display: flex; gap: 8px; }
+  input[type=search] { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; border: 1px solid var(--soft); border-radius: 10px; background: var(--surface); }
+  .message { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .message:has(#notice:empty):has(#undo[hidden]) { margin-bottom: -24px; }
+  .head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  ul { list-style: none; padding: 0; }
+  li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 4px 12px; padding: 12px 0; }
+  li img { grid-row: span 2; width: 112px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--fill); }
+  li .name { overflow-wrap: anywhere; }
+  li .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  li .actions .soft { margin-right: auto; }
+
+  @media (max-width: 760px) {
+    main { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 12px; }
+    .now { position: static; }
+    .cover { max-height: 160px; }
+    li { grid-template-columns: 88px minmax(0, 1fr); }
+    li img { width: 88px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section class="now" aria-label="Bài đang phát">
+    <img class="cover" id="cover" alt="" hidden>
+    <p class="soft" id="status">Đang kết nối…</p>
+    <h1 id="title">Chưa phát gì</h1>
+    <progress id="progress" max="1" value="0" aria-label="Tiến độ bài hát"></progress>
+    <p class="soft" id="time">0:00 / 0:00</p>
+    <div class="controls">
+      <button class="main" id="pause">Phát</button>
+      <button id="next">Bài tiếp</button>
+    </div>
+    <label class="volume">Âm lượng <input type="range" id="volume" min="0" max="100" value="100"></label>
+  </section>
+
+  <div class="browse">
+    <form id="search">
+      <input type="search" id="q" placeholder="Tên bài hoặc link YouTube" aria-label="Tên bài hoặc link YouTube" required>
+      <button class="main" id="find">Tìm</button>
+    </form>
+    <p id="error" role="alert" hidden></p>
+    <div class="message" role="status">
+      <span id="notice"></span>
+      <button id="undo" hidden>Hoàn tác</button>
+    </div>
+
+    <section id="found" aria-labelledby="foundTitle" hidden>
+      <div class="head">
+        <h2 id="foundTitle">Kết quả</h2>
+        <button id="addAll">Thêm tất cả</button>
+        <button id="close">Đóng</button>
+      </div>
+      <ul id="results"></ul>
+    </section>
+
+    <section aria-labelledby="queueTitle">
+      <div class="head">
+        <h2 id="queueTitle" tabindex="-1">Hàng đợi</h2>
+        <button id="clear" hidden>Xoá hết</button>
+      </div>
+      <ul id="queue"></ul>
+      <p class="soft" id="empty" hidden>Chưa có bài nào chờ. Tìm một bài rồi bấm “Thêm”.</p>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let found = [], queue = [], shownQueue = "", undo = null;
+
+async function api(path, body) {
+  const response = await fetch("/api/" + path, body && {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = await response.json().catch(() => ({ error: "Lỗi " + response.status }));
+  if (!response.ok) throw new Error(data.error);
+  return data;
+}
+
+function say(text, undoWork = null) {
+  $("notice").textContent = text;
+  undo = undoWork;
+  $("undo").hidden = !undoWork;
+}
+
+// aria-busy instead of disabled, so the pressed control keeps keyboard focus.
+async function run(control, work) {
+  if (control.hasAttribute("aria-busy")) return;
+  control.setAttribute("aria-busy", "true");
+  $("error").hidden = true;
+  try {
+    await work();
+    await refresh();
+  } catch (error) {
+    $("error").textContent = error.message;
+    $("error").hidden = false;
+  } finally {
+    control.removeAttribute("aria-busy");
+  }
+}
+
+function element(tag, properties) {
+  return Object.assign(document.createElement(tag), properties);
+}
+
+function button(label, track, work) {
+  const control = element("button", { textContent: label });
+  control.setAttribute("aria-label", `${label}: ${track.title}`);
+  control.onclick = () => run(control, work);
+  return control;
+}
+
+const clock = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+const thumbnail = id => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg`;
+
+function row(track, ...buttons) {
+  const item = element("li"), actions = element("div", { className: "actions" });
+  actions.append(element("span", { className: "soft", textContent: track.duration ? clock(track.duration) : "" }), ...buttons);
+  item.append(
+    element("img", { src: thumbnail(track.id), alt: "", loading: "lazy" }),
+    element("span", { className: "name", textContent: track.title }),
+    actions);
+  return item;
+}
+
+function drawQueue() {
+  $("queue").replaceChildren(...queue.map((track, index) => row(track, button("Bỏ", track, async () => {
+    await api("remove", { value: index, id: track.id });
+    await refresh();
+    const next = $("queue").children[Math.min(index, queue.length - 1)];
+    (next ? next.querySelector("button") : $("queueTitle")).focus();
+    say(`Đã bỏ “${track.title}”.`, () => api("queue", { items: [track], at: index }));
+  }))));
+  $("queueTitle").textContent = queue.length ? `Hàng đợi (${queue.length} bài)` : "Hàng đợi";
+  $("clear").hidden = !queue.length;
+  $("empty").hidden = !!queue.length;
+}
+
+async function refresh() {
+  const state = await api("state");
+  const player = state.player && state.player.video ? state.player : null;
+  $("status").textContent = !player ? "Đang chờ bài" :
+    player.ad ? "Đang chạy quảng cáo" : player.paused ? "Tạm dừng" : "Đang phát";
+  $("title").textContent = player ? player.title : "Chưa phát gì";
+  $("time").textContent = player ? `${clock(player.time)} / ${clock(player.duration)}` : "0:00 / 0:00";
+  $("progress").value = player && player.duration ? player.time / player.duration : 0;
+  $("pause").textContent = player && !player.paused ? "Tạm dừng" : "Phát";
+  $("cover").hidden = !(player && player.id);
+  if (player && player.id && $("cover").dataset.id !== player.id) {
+    $("cover").dataset.id = player.id;
+    $("cover").src = thumbnail(player.id);
+  }
+  if (player && document.activeElement !== $("volume")) $("volume").value = player.volume;
+
+  const key = JSON.stringify(state.queue);
+  if (key === shownQueue) return;
+  shownQueue = key;
+  queue = state.queue;
+  drawQueue();
+}
+
+$("search").onsubmit = event => {
+  event.preventDefault();
+  run($("find"), async () => {
+    say("Đang tìm…");
+    try {
+      found = await api("search", { q: $("q").value });
+    } finally {
+      say("");
+    }
+    if (!found.length) say("Không tìm thấy bài nào. Thử tên khác hoặc dán link.");
+    $("found").hidden = !found.length;
+    $("addAll").hidden = found.length < 2;
+    $("results").replaceChildren(...found.map(track => row(track,
+      button("Phát", track, async () => {
+        say(`Đang mở “${track.title}”…`);
+        try { await api("play", track); } finally { say(""); }
+      }),
+      button("Thêm", track, async () => {
+        await api("queue", { items: [track] });
+        say(`Đã thêm “${track.title}”.`);
+      }))));
+  });
+};
+
+$("close").onclick = () => { $("found").hidden = true; $("q").focus(); };
+$("addAll").onclick = () => run($("addAll"), async () => {
+  await api("queue", { items: found });
+  say(`Đã thêm ${found.length} bài.`);
+});
+$("clear").onclick = () => run($("clear"), async () => {
+  const removed = queue;
+  await api("clear", {});
+  $("queueTitle").focus();
+  say(`Đã xoá ${removed.length} bài.`, () => api("queue", { items: removed }));
+});
+$("undo").onclick = () => run($("undo"), async () => {
+  if (!undo) return;
+  await undo();
+  say("Đã hoàn tác.");
+  $("queueTitle").focus();
+});
+$("pause").onclick = () => run($("pause"), () => api("pause", {}));
+$("next").onclick = () => run($("next"), () => api("next", {}));
+$("volume").onchange = () => run($("volume"), () => api("volume", { value: $("volume").value }));
+
+const lost = () => { $("status").textContent = "Mất kết nối tới máy phát"; };
+setInterval(() => refresh().catch(lost), 2000);
+refresh().catch(lost);
+</script>
+</body>
+</html>

@@ -76,6 +76,28 @@ curl -fsSL https://tailscale.com/install.sh | sh
 sudo tailscale up
 ```
 
+## Webapp điều khiển
+
+`web.py` tìm bài bằng `yt-dlp` rồi mở trên một cửa sổ Chrome riêng của máy này; tiếng đi vào
+loa ảo nên bot phát luôn. Cần Google Chrome và phiên desktop đang đăng nhập.
+
+Đặt trong `.env`: `WEB_HOST` là IP Tailscale của máy (`tailscale ip -4`), `WEB_PORT` mặc định 8765.
+
+```bash
+cp discord-web.service ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now discord-web
+```
+
+Mở `http://<WEB_HOST>:8765` từ máy khác. Webapp **không có mật khẩu**: ai tới được địa chỉ đó
+đều điều khiển được, nên đừng đặt `0.0.0.0` hay mở cổng ra internet.
+
+Chrome này dùng profile riêng và mở cổng gỡ lỗi `127.0.0.1:9222`: chương trình khác trên máy
+điều khiển được nó, nên cân nhắc trước khi đăng nhập tài khoản Google vào đó.
+
+Lỗi khi tìm bài thường do `yt-dlp` cũ: `.venv/bin/pip install -U yt-dlp` rồi
+`systemctl --user restart discord-web`.
+
 ## Lưu ý
 
 - Bot đặt loa ảo `discord_stream` làm loa mặc định, nên **máy Ubuntu sẽ không phát ra loa thật**, và mọi âm thanh của máy (kể cả thông báo) đều vào voice.
