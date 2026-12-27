@@ -1,3 +1,4 @@
+import importlib.metadata
 import unittest
 from unittest import mock
 
@@ -56,6 +57,12 @@ class StreamingTest(unittest.IsolatedAsyncioTestCase):
         await bot.keep_streaming(channel)
         channel.connect.assert_not_awaited()
         voice.play.assert_not_called()
+
+
+class VoiceEncryptionTest(unittest.TestCase):
+    def test_davey_is_a_version_discord_py_can_drive(self):
+        # With davey 0.2, discord.py 2.7.1 keeps the old keys and later joiners hear nothing.
+        self.assertTrue(importlib.metadata.version("davey").startswith("0.1."))
 
 
 if __name__ == "__main__":

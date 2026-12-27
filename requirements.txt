@@ -1,2 +1,4 @@
 discord.py[voice]>=2.7,<3
+# discord.py 2.7.1 keeps stale voice keys with davey 0.2 (Rapptz/discord.py#10557)
+davey>=0.1,<0.2
 yt-dlp
