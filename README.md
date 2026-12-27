@@ -81,12 +81,8 @@ sudo tailscale up
 `web.py` tìm bài bằng `yt-dlp` rồi mở trên một cửa sổ Chrome riêng của máy này; tiếng đi vào
 loa ảo nên bot phát luôn. Cần Google Chrome và phiên desktop đang đăng nhập.
 
-Đặt trong `.env`: `WEB_PASSWORD` (bắt buộc), `WEB_PUBLIC_HOST` là tên miền của máy trong
-Tailscale, `WEB_HOST=127.0.0.1`, `WEB_PORT=8765`. Tạo mật khẩu:
-
-```bash
-python3 -c 'import secrets; print(secrets.token_urlsafe(12))'
-```
+Đặt trong `.env`: `WEB_ANSWER` (bắt buộc, đáp án câu hỏi bảo mật trên trang), `WEB_PUBLIC_HOST` là tên miền của máy trong
+Tailscale, `WEB_HOST=127.0.0.1`, `WEB_PORT=8765`. Câu hỏi nằm trong `index.html`; muốn đổi câu thì sửa ở đó.
 
 ```bash
 cp discord-web.service ~/.config/systemd/user/
@@ -100,8 +96,8 @@ Mở ra internet bằng Tailscale Funnel, gắn vào đường dẫn `/music` (n
 sudo tailscale funnel --bg --set-path=/music http://127.0.0.1:8765
 ```
 
-Mở `https://<WEB_PUBLIC_HOST>/music/`, tên đăng nhập gõ gì cũng được, mật khẩu là `WEB_PASSWORD`.
-Ai có mật khẩu đều điều khiển được. Gỡ khỏi internet:
+Mở `https://<WEB_PUBLIC_HOST>/music/` và trả lời câu hỏi; ai biết đáp án đều điều khiển được.
+Sai 5 lần (mỗi người) hoặc 30 lần (tổng) trong 10 phút thì bị khoá tạm. Gỡ khỏi internet:
 `sudo tailscale funnel --https=443 --set-path=/music off`
 
 ## Chặn quảng cáo

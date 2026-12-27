@@ -1,4 +1,4 @@
-import base64
+import unicodedata
 import unittest
 from unittest import mock
 
@@ -42,8 +42,7 @@ class InputTest(unittest.TestCase):
                 web.track({"id": bad})
 
 
-def login(password):
-    return "Basic " + base64.b64encode(f"any:{password}".encode()).decode()
+ANSWER = "bí mật"
 
 
 class ServerTest(unittest.IsolatedAsyncioTestCase):
@@ -51,27 +50,50 @@ class ServerTest(unittest.IsolatedAsyncioTestCase):
         chrome = mock.Mock(start=mock.AsyncMock(), send=mock.AsyncMock())
         chrome.evaluate = mock.AsyncMock(return_value=None)
         self.player = web.Player(chrome)
-        server = TestServer(web.make_app(self.player, {"allowed:1", "public.example"}, "secret"))
+        server = TestServer(web.make_app(self.player, {"allowed:1", "public.example"}, ANSWER))
         self.client = TestClient(server)
         await self.client.start_server()
         self.addAsyncCleanup(self.client.close)
+        self.cookie = (await self.answer(ANSWER)).cookies["nhac"].value
+        self.client.session.cookie_jar.clear()
+
+    async def answer(self, text, client="1.1.1.1", **headers):
+        headers = {"Host": "public.example", "X-Forwarded-For": client, **headers}
+        return await self.client.post("/api/login", headers=headers, json={"answer": text})
 
     async def post(self, path, host="allowed:1", **kwargs):
-        headers = {"Host": host, "Authorization": login("secret")}
+        headers = {"Host": host, "Cookie": f"nhac={self.cookie}"}
         return await self.client.post(path, headers=headers, **kwargs)
 
-    async def test_nothing_is_served_without_the_password(self):
-        for authorization in (None, login("wrong"), login(""), "Basic !!!", "Bearer secret", "Basic"):
-            headers = {"Host": "public.example"}
-            if authorization:
-                headers["Authorization"] = authorization
-            for method, path in (("GET", "/"), ("GET", "/api/state"), ("POST", "/api/play")):
+    async def test_api_needs_the_cookie_but_the_page_does_not(self):
+        for cookie in (None, "nhac=wrong", "nhac="):
+            headers = {"Host": "public.example", **({"Cookie": cookie} if cookie else {})}
+            for method, path in (("GET", "/api/state"), ("POST", "/api/play")):
                 response = await self.client.request(method, path, headers=headers, json=SONG)
-                self.assertEqual(response.status, 401, (authorization, path))
-                self.assertIn("Basic", response.headers["WWW-Authenticate"])
+                self.assertEqual(response.status, 401, (cookie, path))
         self.player.chrome.send.assert_not_awaited()
-        page = await self.client.get("/", headers={"Host": "public.example", "Authorization": login("secret")})
-        self.assertEqual(page.status, 200)
+        self.assertEqual((await self.client.get("/", headers={"Host": "public.example"})).status, 200)
+
+    async def test_answer_ignores_case_spacing_and_unicode_form(self):
+        typed = "  " + unicodedata.normalize("NFD", ANSWER).upper() + " "
+        response = await self.answer(typed, **{"X-Forwarded-Proto": "https"})
+        self.assertEqual(response.status, 200)
+        header = response.headers["Set-Cookie"]
+        for flag in ("HttpOnly", "Secure", "SameSite=Strict"):
+            self.assertIn(flag, header)
+        # No Path, so the browser keeps it to .../api/ and never sends it to other apps on the host.
+        self.assertNotIn("Path=", header)
+
+    async def test_wrong_answers_are_limited_per_client_and_in_total(self):
+        for _ in range(web.PER_CLIENT):
+            self.assertEqual((await self.answer("sai")).status, 401)
+        self.assertEqual((await self.answer(ANSWER)).status, 429)
+        self.assertEqual((await self.answer(ANSWER, client="2.2.2.2")).status, 200)
+        for number in range(web.TOTAL - web.PER_CLIENT):
+            await self.answer("sai", client=f"10.0.0.{number}")
+        self.assertEqual((await self.answer(ANSWER, client="3.3.3.3")).status, 429)
+        with mock.patch.object(web.time, "monotonic", return_value=web.time.monotonic() + web.WINDOW + 1):
+            self.assertEqual((await self.answer(ANSWER)).status, 200)
 
     async def test_blocks_other_hosts_and_form_posts(self):
         self.assertEqual((await self.post("/api/clear", host="evil:1", json={})).status, 403)

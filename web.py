@@ -1,14 +1,16 @@
 """Web remote: search with yt-dlp, play the result in Chrome on this machine."""
 
 import asyncio
-import base64
 import hmac
 import json
 import logging
 import os
 import re
+import secrets
 import shutil
 import subprocess
+import time
+import unicodedata
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -21,6 +23,9 @@ PROFILE = Path.home() / ".config" / "discord-music-chrome"
 VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
 YOUTUBE_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be"}
 GRACE = 8  # seconds a new page gets to load before the queue may move on
+# Wrong answers allowed per WINDOW seconds: the answer is one word, so guessing must be slow.
+WINDOW, PER_CLIENT, TOTAL = 600, 5, 30
+COOKIE = "nhac"
 log = logging.getLogger("web-remote")
 
 STATE_JS = """(() => {
@@ -231,35 +236,68 @@ class Player:
             raise web.HTTPNotFound()
 
 
-def authorized(header, password):
-    """Check an HTTP Basic header; any user name, the password must match."""
-    try:
-        scheme, encoded = header.split(" ", 1)
-        given = base64.b64decode(encoded, validate=True).partition(b":")[2]
-    except ValueError:
+def normalize(text):
+    return unicodedata.normalize("NFC", text).strip().casefold().encode()
+
+
+class Gate:
+    """The security question: remembers wrong answers and issues the session cookie value."""
+
+    def __init__(self, answer):
+        self.answer = normalize(answer)
+        self.token = secrets.token_urlsafe(32)  # new on every start, so a restart asks again
+        self.failures = []  # (time, client)
+
+    def passed(self, cookie):
+        return hmac.compare_digest(cookie.encode(), self.token.encode())
+
+    def blocked(self, client):
+        since = time.monotonic() - WINDOW
+        self.failures = [f for f in self.failures if f[0] > since]
+        return len(self.failures) >= TOTAL or sum(f[1] == client for f in self.failures) >= PER_CLIENT
+
+    def try_answer(self, text, client):
+        if hmac.compare_digest(normalize(text), self.answer):
+            return True
+        self.failures.append((time.monotonic(), client))
         return False
-    return scheme.lower() == "basic" and hmac.compare_digest(given, password.encode())
 
 
-def make_app(player, allowed_hosts, password):
+def make_app(player, allowed_hosts, answer):
+    gate = Gate(answer)
+
     @web.middleware
     async def guard(request, handler):
         # Host check stops DNS rebinding; the JSON type stops other sites posting here.
         if request.host not in allowed_hosts:
             raise web.HTTPForbidden(text="Mở trang bằng đúng địa chỉ đã cấu hình")
-        if not authorized(request.headers.get("Authorization", ""), password):
-            raise web.HTTPUnauthorized(
-                headers={"WWW-Authenticate": 'Basic realm="Dieu khien nhac", charset="UTF-8"'}
-            )
         if request.method == "POST" and request.content_type != "application/json":
             raise web.HTTPUnsupportedMediaType()
         try:
+            if request.path not in ("/", "/api/login") and not gate.passed(request.cookies.get(COOKIE, "")):
+                return web.json_response({"error": "Cần trả lời câu hỏi"}, status=401)
             return await handler(request)
         except (ValueError, KeyError, TypeError) as error:
             return web.json_response({"error": str(error)}, status=400)
         except (yt_dlp.utils.DownloadError, aiohttp.ClientError, ConnectionError) as error:
             log.warning("%s failed: %s", request.path, error)
             return web.json_response({"error": str(error)}, status=502)
+
+    async def login(request):
+        data = await request.json()
+        # Behind Tailscale every connection is local; the visitor is the last forwarded address.
+        client = request.headers.get("X-Forwarded-For", request.remote or "").split(",")[-1].strip()
+        if gate.blocked(client):
+            return web.json_response({"error": "Sai nhiều lần quá, thử lại sau 10 phút"}, status=429)
+        if not gate.try_answer(str(data["answer"]), client):
+            log.warning("Wrong answer from %s", client)
+            return web.json_response({"error": "Chưa đúng, thử lại"}, status=401)
+        response = web.json_response({})
+        response.set_cookie(
+            COOKIE, gate.token, max_age=30 * 86400, path="", httponly=True, samesite="Strict",
+            secure=request.headers.get("X-Forwarded-Proto") == "https",
+        )
+        return response
 
     async def index(_request):
         return web.FileResponse(Path(__file__).with_name("index.html"))
@@ -299,6 +337,7 @@ def make_app(player, allowed_hosts, password):
         [
             web.get("/", index),
             web.get("/api/state", state),
+            web.post("/api/login", login),
             web.post("/api/search", find),
             web.post("/api/{name}", command),
         ]
@@ -311,11 +350,11 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     host = os.environ.get("WEB_HOST") or "127.0.0.1"
     port = int(os.environ.get("WEB_PORT") or 8765)
-    password = os.environ.get("WEB_PASSWORD")
-    if not password:  # the page may be public, so never start open
-        raise SystemExit("Đặt WEB_PASSWORD trong .env")
+    answer = os.environ.get("WEB_ANSWER")
+    if not answer:  # the page may be public, so never start open
+        raise SystemExit("Đặt WEB_ANSWER trong .env")
     hosts = {f"{host}:{port}", os.environ.get("WEB_PUBLIC_HOST") or f"{host}:{port}"}
-    app = make_app(Player(Chrome()), hosts, password)
+    app = make_app(Player(Chrome()), hosts, answer)
     web.run_app(app, host=host, port=port, access_log=None)
 
 

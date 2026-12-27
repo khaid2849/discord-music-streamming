@@ -58,6 +58,10 @@
   li .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   li .actions .soft { margin-right: auto; }
 
+  .gate { display: grid; gap: 12px; max-width: 420px; margin: 0 auto; padding: 24px 12px; }
+  .gate h1 { font-size: 1.15rem; }
+  .gate input { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; border: 1px solid var(--soft); border-radius: 10px; background: var(--surface); }
+
   @media (max-width: 760px) {
     main { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 12px; }
     .now { position: static; }
@@ -68,7 +72,16 @@
 </style>
 </head>
 <body>
-<main>
+<section class="gate" id="gate" hidden>
+  <h1><label for="answer">Điền từ còn thiếu trong cụm từ sau để truy cập sử dụng tính năng của bot: “Cứ yêu đi, cứ ... đi”</label></h1>
+  <form id="login">
+    <input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+    <button class="main" id="enter">Vào</button>
+  </form>
+  <p id="loginError" role="alert" hidden></p>
+</section>
+
+<main id="app" hidden>
   <section class="now" aria-label="Bài đang phát">
     <img class="cover" id="cover" alt="" hidden>
     <p class="soft" id="status">Đang kết nối…</p>
@@ -124,8 +137,16 @@ async function api(path, body) {
     body: JSON.stringify(body),
   });
   const data = await response.json().catch(() => ({ error: "Lỗi " + response.status }));
+  if (response.status === 401 && path !== "login") show(false);
   if (!response.ok) throw new Error(data.error);
   return data;
+}
+
+function show(unlocked) {
+  const wasLocked = !$("gate").hidden;
+  $("app").hidden = !unlocked;
+  $("gate").hidden = unlocked;
+  if (!unlocked && !wasLocked) $("answer").focus();
 }
 
 function say(text, undoWork = null) {
@@ -189,6 +210,7 @@ function drawQueue() {
 
 async function refresh() {
   const state = await api("state");
+  show(true);
   const player = state.player && state.player.video ? state.player : null;
   $("status").textContent = !player ? "Đang chờ bài" :
     player.ad ? "Đang chạy quảng cáo" : player.paused ? "Tạm dừng" : "Đang phát";
@@ -234,6 +256,21 @@ $("search").onsubmit = event => {
   });
 };
 
+$("login").onsubmit = async event => {
+  event.preventDefault();
+  $("loginError").hidden = true;
+  try {
+    await api("login", { answer: $("answer").value });
+    $("answer").value = "";
+    await refresh();
+    $("q").focus();
+  } catch (error) {
+    $("loginError").textContent = error.message;
+    $("loginError").hidden = false;
+    $("answer").select();
+  }
+};
+
 $("close").onclick = () => { $("found").hidden = true; $("q").focus(); };
 $("addAll").onclick = () => run($("addAll"), async () => {
   await api("queue", { items: found });
@@ -256,7 +293,7 @@ $("next").onclick = () => run($("next"), () => api("next", {}));
 $("volume").onchange = () => run($("volume"), () => api("volume", { value: $("volume").value }));
 
 const lost = () => { $("status").textContent = "Mất kết nối tới máy phát"; };
-setInterval(() => refresh().catch(lost), 2000);
+setInterval(() => { if ($("gate").hidden) refresh().catch(lost); }, 2000);
 refresh().catch(lost);
 </script>
 </body>
