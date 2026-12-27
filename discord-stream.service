@@ -1,0 +1,13 @@
+[Unit]
+Description=Stream this machine's audio to a Discord voice channel
+After=pipewire-pulse.service pulseaudio.service
+
+[Service]
+WorkingDirectory=%h/discord-music-bot
+EnvironmentFile=%h/discord-music-bot/.env
+ExecStart=%h/discord-music-bot/.venv/bin/python bot.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
