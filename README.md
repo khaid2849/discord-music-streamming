@@ -123,6 +123,9 @@ Gỡ: xoá file đó trong `/etc/opt/chrome/policies/managed/` rồi khởi đ�
 - Trong **Settings → Sound**, output phải là `discord_stream` (hoặc "Null Output"), âm lượng không bị tắt.
 - Trên Discord, chuột phải bot, kiểm tra âm lượng người dùng.
 
+Trang mặc định tiếng Anh, nút **VI/EN** đổi ngôn ngữ (trình duyệt nhớ lựa chọn). Nút bài trước
+quay lại bài đã phát; bấm **bài tiếp** để trở lại.
+
 ## Thông báo bài hát vào Discord
 
 Đặt trong `.env` rồi khởi động lại `discord-web`:

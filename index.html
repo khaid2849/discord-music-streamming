@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4d5461">
-<title>Đâu đâu cũng là em · Điều khiển nhạc</title>
+<title>Đâu đâu cũng là em · Music remote</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ff6fcb%22/%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%237a63e8%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233cc9e0%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M14%2025h8l12-10v34L22%2039h-8z%22/%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22%20d%3D%22M40%2024q7%208%200%2016M47%2018q12%2014%200%2028%22/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/png;base64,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">
-<meta name="apple-mobile-web-app-title" content="Nghe chung">
+<meta name="apple-mobile-web-app-title" content="Listen along">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -50,7 +50,9 @@
   .mark path:first-of-type { fill: #fff; }
   #menu { width: 112px; min-height: 48px; background: #fff; color: var(--dark); flex-direction: column; gap: 5px; }
   #menu span { width: 62px; height: 2px; background: currentColor; }
-  .switch { display: flex; margin-left: auto; padding: 0; border-radius: 999px; background: rgb(255 255 255 / .55); color: var(--dark); }
+  .lang { margin-left: auto; min-height: 48px; width: 48px; padding: 0; }
+  .gate .lang { position: absolute; z-index: 3; top: 32px; right: 40px; }
+  .switch { display: flex; padding: 0; border-radius: 999px; background: rgb(255 255 255 / .55); color: var(--dark); }
   .switch button { min-height: 48px; background: transparent; font-weight: 500; }
   .switch button:first-child { background: #fff; }
   .switch button:hover { background: #fff; }
@@ -154,7 +156,10 @@
     body { background: #1a2133; }
     .stage { margin: 0; height: auto; min-height: 100vh; border-radius: 0; padding: 16px 16px 24px; display: flex; flex-direction: column; }
     .bar { gap: 10px; }
-    .brand { font-size: .95rem; }
+    .brand span { display: none; }
+    .gate .brand span { display: inline; }
+    .gate .lang { top: 16px; right: 16px; }
+    .switch button { white-space: nowrap; padding: 0 12px; }
     .brand .mark { width: 34px; height: 34px; }
     #menu { display: none; }
     .switch button { padding: 0 14px; }
@@ -184,14 +189,15 @@
 </svg>
 
 <section class="stage gate" id="gate" hidden>
+  <button class="lang" data-lang></button>
   <div class="brand"><svg aria-hidden="true" class="mark" viewBox="0 0 64 64"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6fcb"/><stop offset=".5" stop-color="#7a63e8"/><stop offset="1" stop-color="#3cc9e0"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#g1)"/><path fill="#fff" d="M14 25h8l12-10v34L22 39h-8z"/><path fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" d="M40 24q7 8 0 16M47 18q12 14 0 28"/></svg><span>đâu đâu<br>cũng là em</span></div>
   <div class="orbit" aria-hidden="true"><span class="ring"></span><span class="ring two"></span><span class="disc"><svg><use href="#i-music"/></svg></span></div>
   <div class="question">
     <h1>Cứ yêu<br>đi*</h1>
-    <label for="answer">Điền từ còn thiếu trong cụm từ sau để truy cập sử dụng tính năng của bot: “Cứ yêu đi, cứ ... đi”</label>
+    <label for="answer" data-i18n>Fill in the missing word to use the bot: “Cứ yêu đi, cứ ... đi”</label>
     <form id="login">
-      <input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Từ còn thiếu" required>
-      <button id="enter">Vào</button>
+      <input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Missing word" data-i18n-placeholder required>
+      <button id="enter" data-i18n>Enter</button>
     </form>
     <p id="loginError" role="alert" hidden></p>
   </div>
@@ -200,10 +206,11 @@
 <main class="stage" id="app" hidden>
   <header class="bar">
     <div class="brand"><svg aria-hidden="true" class="mark" viewBox="0 0 64 64"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6fcb"/><stop offset=".5" stop-color="#7a63e8"/><stop offset="1" stop-color="#3cc9e0"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#g2)"/><path fill="#fff" d="M14 25h8l12-10v34L22 39h-8z"/><path fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" d="M40 24q7 8 0 16M47 18q12 14 0 28"/></svg><span>đâu đâu<br>cũng là em</span></div>
-    <button id="menu" data-open="search" aria-label="Mở tìm nhạc" aria-controls="panel"><span></span><span></span></button>
+    <button id="menu" data-open="search" aria-label="Find music" data-i18n-label aria-controls="panel"><span></span><span></span></button>
+    <button class="lang" data-lang></button>
     <div class="switch">
-      <button data-open="search" aria-controls="panel">Tìm nhạc</button>
-      <button data-open="queue" aria-controls="panel">Hàng đợi <span id="queueCount"></span></button>
+      <button data-open="search" aria-controls="panel" data-i18n>Find music</button>
+      <button data-open="queue" aria-controls="panel"><span data-i18n>Queue</span> <span id="queueCount"></span></button>
     </div>
   </header>
 
@@ -215,54 +222,54 @@
   </div>
 
   <div class="headline">
-    <h1 class="clamp" id="title">Hôm nay nghe gì?</h1>
+    <h1 class="clamp" id="title"></h1>
     <p id="subtitle"></p>
   </div>
 
-  <section class="card" aria-label="Trình phát">
+  <section class="card" aria-label="Player" data-i18n-label>
     <div class="now">
       <span class="thumb"><svg aria-hidden="true" id="noCover"><use href="#i-music"/></svg><img id="mini" alt="" hidden></span>
       <div>
-        <span class="name" id="barTitle">Chưa phát gì</span>
-        <span class="muted" id="status">Đang kết nối…</span>
+        <span class="name" id="barTitle"></span>
+        <span class="muted" id="status"></span>
       </div>
       <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     </div>
     <div class="timeline">
       <span class="muted" id="elapsed">0:00</span>
-      <progress id="progress" max="1" value="0" aria-label="Tiến độ bài hát"></progress>
+      <progress id="progress" max="1" value="0" aria-label="Song progress" data-i18n-label></progress>
       <span class="muted" id="remaining">-0:00</span>
     </div>
     <div class="controls">
-      <button class="bare" id="replay" aria-label="Phát lại từ đầu" title="Phát lại từ đầu"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
-      <button class="bare" id="pause" aria-label="Phát"><svg aria-hidden="true"><use id="pauseIcon" href="#i-play"/></svg></button>
-      <button class="bare" id="next" aria-label="Bài tiếp" title="Bài tiếp"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button class="bare" id="prev" aria-label="Previous song" title="Previous song" data-i18n-label data-i18n-title><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+      <button class="bare" id="pause" aria-label="Play"><svg aria-hidden="true"><use id="pauseIcon" href="#i-play"/></svg></button>
+      <button class="bare" id="next" aria-label="Next song" title="Next song" data-i18n-label data-i18n-title><svg aria-hidden="true"><use href="#i-next"/></svg></button>
     </div>
-    <label class="volume"><svg aria-hidden="true"><use href="#i-volume"/></svg><span class="sr">Âm lượng</span><input type="range" id="volume" min="0" max="100" value="100"></label>
+    <label class="volume"><svg aria-hidden="true"><use href="#i-volume"/></svg><span class="sr" data-i18n>Volume</span><input type="range" id="volume" min="0" max="100" value="100"></label>
   </section>
 
-  <div class="wordmark" aria-hidden="true">nghe<br>cùng nhau</div>
+  <div class="wordmark" aria-hidden="true"><span data-i18n>listen</span><br><span data-i18n>together</span></div>
 </main>
 
 <aside class="panel" id="panel" aria-labelledby="panelTitle" hidden>
   <div class="panel-head">
-    <h2 id="panelTitle" tabindex="-1">Tìm nhạc</h2>
-    <button id="switchView">Hàng đợi</button>
-    <button class="icon" id="closePanel" aria-label="Đóng bảng"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    <h2 id="panelTitle" tabindex="-1"></h2>
+    <button id="switchView"></button>
+    <button class="icon" id="closePanel" aria-label="Close panel" data-i18n-label><svg aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
 
   <div id="searchView">
     <form class="search" id="search">
-      <input type="search" id="q" placeholder="Tên bài hoặc link YouTube" aria-label="Tên bài hoặc link YouTube" required>
-      <button id="find">Tìm</button>
+      <input type="search" id="q" placeholder="Song name or YouTube link" aria-label="Song name or YouTube link" data-i18n-placeholder data-i18n-label required>
+      <button id="find" data-i18n>Search</button>
     </form>
-    <div class="head"><h3>Chọn nhanh theo gu</h3></div>
+    <div class="head"><h3 data-i18n>Quick picks</h3></div>
     <div class="moods" id="moods"></div>
-    <section id="found" aria-label="Kết quả tìm kiếm" hidden>
+    <section id="found" aria-label="Search results" data-i18n-label hidden>
       <div class="head">
-        <h3>Kết quả</h3>
-        <button id="addAll">Thêm tất cả</button>
-        <button class="bare icon" id="close" aria-label="Đóng kết quả"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+        <h3 data-i18n>Results</h3>
+        <button id="addAll" data-i18n>Add all</button>
+        <button class="bare icon" id="close" aria-label="Close results" data-i18n-label><svg aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
       <ul class="tracks" id="results"></ul>
     </section>
@@ -270,28 +277,59 @@
 
   <div id="queueView" hidden>
     <div class="head">
-      <h3 id="queueTitle" tabindex="-1">Hàng đợi</h3>
-      <button id="clear" hidden>Xoá hết</button>
+      <h3 id="queueTitle" tabindex="-1"></h3>
+      <button id="clear" hidden data-i18n>Clear all</button>
     </div>
     <ul class="tracks" id="queue"></ul>
-    <p class="hint" id="empty" hidden>Chưa có bài nào chờ. Qua “Tìm nhạc” rồi bấm dấu cộng.</p>
+    <p class="hint" id="empty" hidden data-i18n>Nothing is waiting. Go to “Find music” and press the plus.</p>
   </div>
 </aside>
 
 <div class="toast">
   <span id="notice" role="status"></span>
   <span id="error" role="alert"></span>
-  <button id="undo" hidden>Hoàn tác</button>
+  <button id="undo" hidden data-i18n>Undo</button>
 </div>
 
 <script>
 const $ = id => document.getElementById(id);
-let found = [], queue = [], shownQueue = "", shownTitle = null, current = null, opener = null, undo = null, noticeTimer = 0, errorTimer = 0;
+let found = [], queue = [], shownQueue = "", shownTitle = null, opener = null, undo = null, noticeTimer = 0, errorTimer = 0;
+
+// English is the key; a missing entry falls back to it.
+const VI = {
+  "Fill in the missing word to use the bot: “Cứ yêu đi, cứ ... đi”": "Điền từ còn thiếu trong cụm từ sau để truy cập sử dụng tính năng của bot: “Cứ yêu đi, cứ ... đi”",
+  "Missing word": "Từ còn thiếu", "Enter": "Vào", "Music remote": "Điều khiển nhạc",
+  "Find music": "Tìm nhạc", "Queue": "Hàng đợi", "Up next": "Đang chờ", "Player": "Trình phát",
+  "Nothing playing": "Chưa phát gì", "Connecting…": "Đang kết nối…", "Waiting for a song": "Đang chờ bài",
+  "Playing an ad": "Đang chạy quảng cáo", "Playing": "Đang phát", "Paused": "Tạm dừng",
+  "Lost the connection to the player": "Mất kết nối tới máy phát",
+  "Song progress": "Tiến độ bài hát", "Previous song": "Bài trước", "Next song": "Bài tiếp",
+  "Play": "Phát", "Pause": "Tạm dừng", "Volume": "Âm lượng", "listen": "nghe", "together": "cùng nhau",
+  "What are we playing today?": "Hôm nay nghe gì?",
+  "Open “Find music” and pick a song for the room.": "Mở “Tìm nhạc” và chọn một bài cho cả phòng.",
+  "Order a song, the whole room listens": "Order nhạc đi, cả phòng cùng nghe",
+  "Close panel": "Đóng bảng", "Song name or YouTube link": "Tên bài hoặc link YouTube", "Search": "Tìm",
+  "Quick picks": "Chọn nhanh theo gu", "Search results": "Kết quả tìm kiếm", "Results": "Kết quả",
+  "Add all": "Thêm tất cả", "Close results": "Đóng kết quả", "Clear all": "Xoá hết", "Undo": "Hoàn tác",
+  "Nothing is waiting. Go to “Find music” and press the plus.": "Chưa có bài nào chờ. Qua “Tìm nhạc” rồi bấm dấu cộng.",
+  "Add to queue": "Thêm vào hàng đợi", "Remove": "Bỏ", "Queue ({n} songs)": "Hàng đợi ({n} bài)",
+  "Opening “{title}”…": "Đang mở “{title}”…", "Added “{title}”.": "Đã thêm “{title}”.",
+  "Removed “{title}”.": "Đã bỏ “{title}”.", "Added {n} songs.": "Đã thêm {n} bài.",
+  "Removed {n} songs.": "Đã xoá {n} bài.", "Undone.": "Đã hoàn tác.", "Searching…": "Đang tìm…",
+  "No songs found. Try another name or paste a link.": "Không tìm thấy bài nào. Thử tên khác hoặc dán link.",
+  "V-Pop": "Nhạc trẻ", "Viet rap": "Rap Việt",
+  "Only YouTube links are accepted": "Chỉ nhận link YouTube", "Invalid song ID": "ID bài hát không hợp lệ",
+  "Could not open Chrome": "Không mở được Chrome", "Answer the question first": "Cần trả lời câu hỏi",
+  "Too many wrong answers, try again in 10 minutes": "Sai nhiều lần quá, thử lại sau 10 phút",
+  "Not quite, try again": "Chưa đúng, thử lại", "Error": "Lỗi",
+};
+let lang = localStorage.getItem("lang") === "vi" ? "vi" : "en";
+const t = (key, values = {}) => (lang === "vi" && VI[key] || key).replace(/\{(\w+)\}/g, (_, name) => values[name]);
 
 // [label, search phrase, hue]
 const MOODS = [
-  ["Nhạc trẻ", "nhạc trẻ hay nhất", 20], ["Lofi chill", "lofi chill việt", 200],
-  ["US-UK", "US-UK top hits", 250], ["Rap Việt", "rap việt hay nhất", 55],
+  ["V-Pop", "nhạc trẻ hay nhất", 20], ["Lofi chill", "lofi chill việt", 200],
+  ["US-UK", "US-UK top hits", 250], ["Viet rap", "rap việt hay nhất", 55],
   ["Bolero", "nhạc bolero trữ tình", 350], ["EDM", "EDM remix hay nhất", 305],
   ["Acoustic", "acoustic việt nhẹ nhàng", 150], ["K-Pop", "kpop hits playlist", 0],
 ];
@@ -302,9 +340,9 @@ async function api(path, body) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-  const data = await response.json().catch(() => ({ error: "Lỗi " + response.status }));
+  const data = await response.json().catch(() => ({ error: t("Error") + " " + response.status }));
   if (response.status === 401 && path !== "login") show(false);
-  if (!response.ok) throw new Error(data.error);
+  if (!response.ok) throw new Error(t(data.error));
   return data;
 }
 
@@ -322,8 +360,8 @@ function openPanel(view, from) {
   $("panel").hidden = false;
   $("searchView").hidden = view !== "search";
   $("queueView").hidden = view !== "queue";
-  $("panelTitle").textContent = view === "search" ? "Tìm nhạc" : "Đang chờ";
-  $("switchView").textContent = view === "search" ? `Hàng đợi ${queue.length || ""}` : "Tìm nhạc";
+  $("panelTitle").textContent = t(view === "search" ? "Find music" : "Up next");
+  $("switchView").textContent = view === "search" ? `${t("Queue")} ${queue.length || ""}` : t("Find music");
   (view === "search" ? $("q") : $("panelTitle")).focus({ preventScroll: true });
 }
 
@@ -397,28 +435,28 @@ function row(track, ...controls) {
 
 function resultRow(track) {
   return row(track,
-    button("solid icon", "play", "Phát", track, async () => {
-      say(`Đang mở “${track.title}”…`);
+    button("solid icon", "play", t("Play"), track, async () => {
+      say(t("Opening “{title}”…", track));
       try { await api("play", track); } finally { say(""); }
     }),
-    button("icon", "plus", "Thêm vào hàng đợi", track, async () => {
+    button("icon", "plus", t("Add to queue"), track, async () => {
       await api("queue", { items: [track] });
-      say(`Đã thêm “${track.title}”.`);
+      say(t("Added “{title}”.", track));
     }));
 }
 
 function drawQueue() {
   $("queue").replaceChildren(...queue.map((track, index) => row(track,
-    button("bare icon", "close", "Bỏ", track, async () => {
+    button("bare icon", "close", t("Remove"), track, async () => {
       await api("remove", { value: index, id: track.id });
       await refresh();
       const next = $("queue").children[Math.min(index, queue.length - 1)];
       (next ? next.querySelector("button") : $("queueTitle")).focus();
-      say(`Đã bỏ “${track.title}”.`, () => api("queue", { items: [track], at: index }));
+      say(t("Removed “{title}”.", track), () => api("queue", { items: [track], at: index }));
     }))));
-  $("queueTitle").textContent = queue.length ? `Hàng đợi (${queue.length} bài)` : "Hàng đợi";
+  $("queueTitle").textContent = queue.length ? t("Queue ({n} songs)", { n: queue.length }) : t("Queue");
   $("queueCount").textContent = queue.length || "";
-  if (!$("searchView").hidden) $("switchView").textContent = `Hàng đợi ${queue.length || ""}`;
+  if (!$("searchView").hidden) $("switchView").textContent = `${t("Queue")} ${queue.length || ""}`;
   $("clear").hidden = !queue.length;
   $("empty").hidden = !!queue.length;
 }
@@ -446,12 +484,12 @@ function headline(title) {
   shownTitle = title;
   // Drop "(Official Video)" and friends, unless that is all there is.
   const clean = title.replace(/\s*[([【].*?[)\]】]/g, "").trim() || title;
-  const [big, ...rest] = (clean || "Hôm nay nghe gì?").split(/\s+[-–|]\s+/);
+  const [big, ...rest] = (clean || t("What are we playing today?")).split(/\s+[-–|]\s+/);
   $("title").textContent = big + (title ? "*" : "");
   $("title").title = title || "";
   $("title").classList.toggle("long", big.length > 16);
-  $("subtitle").textContent = title ? rest.join(" · ") : "Mở “Tìm nhạc” và chọn một bài cho cả phòng.";
-  cascade(clean || "Order nhạc đi, cả phòng cùng nghe nhạc của bạn");
+  $("subtitle").textContent = title ? rest.join(" · ") : t("Open “Find music” and pick a song for the room.");
+  cascade(clean || t("Order a song, the whole room listens"));
 }
 
 // Not every video has the large cover; YouTube then answers with a tiny grey one.
@@ -466,17 +504,16 @@ async function refresh() {
   const player = state.player && state.player.video ? state.player : null;
   const playing = !!player && !player.paused;
   $("app").classList.toggle("playing", playing);
-  $("status").textContent = !player ? "Đang chờ bài" :
-    player.ad ? "Đang chạy quảng cáo" : playing ? "Đang phát" : "Tạm dừng";
+  $("status").textContent = t(!player ? "Waiting for a song" :
+    player.ad ? "Playing an ad" : playing ? "Playing" : "Paused");
   headline(player ? player.title : "");
-  $("barTitle").textContent = $("barTitle").title = player ? player.title : "Chưa phát gì";
+  $("barTitle").textContent = $("barTitle").title = player ? player.title : t("Nothing playing");
   $("elapsed").textContent = player ? clock(player.time) : "0:00";
   $("remaining").textContent = "-" + (player ? clock(Math.max(0, player.duration - player.time)) : "0:00");
   $("progress").value = player && player.duration ? player.time / player.duration : 0;
   $("pauseIcon").setAttribute("href", playing ? "#i-pause" : "#i-play");
-  $("pause").setAttribute("aria-label", playing ? "Tạm dừng" : "Phát");
+  $("pause").setAttribute("aria-label", t(playing ? "Pause" : "Play"));
   const id = player && player.id;
-  current = id ? { id, title: player.title } : null;
   for (const [image, size] of [[$("cover"), "maxresdefault"], [$("mini"), "mqdefault"]]) {
     image.hidden = !id;
     if (id && image.dataset.id !== id) {
@@ -496,13 +533,13 @@ async function refresh() {
 
 function search(control, query) {
   run(control, async () => {
-    say("Đang tìm…");
+    say(t("Searching…"));
     try {
       found = await api("search", { q: query });
     } finally {
       say("");
     }
-    if (!found.length) say("Không tìm thấy bài nào. Thử tên khác hoặc dán link.");
+    if (!found.length) say(t("No songs found. Try another name or paste a link."));
     $("found").hidden = !found.length;
     $("addAll").hidden = found.length < 2;
     $("results").replaceChildren(...found.map(resultRow));
@@ -512,6 +549,7 @@ function search(control, query) {
 
 $("moods").append(...MOODS.map(([text, query, hue]) => {
   const chip = element("button", { className: "mood", textContent: text });
+  chip.dataset.i18n = "";
   chip.style.setProperty("--hue", hue);
   chip.onclick = () => { $("q").value = query; search(chip, query); };
   return chip;
@@ -526,7 +564,7 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape" && !$("panel").hidden) closePanel();
 });
 document.addEventListener("pointerdown", event => {
-  if (!$("panel").hidden && !event.target.closest(".panel, .toast, [data-open]")) $("panel").hidden = true;
+  if (!$("panel").hidden && !event.target.closest(".panel, .toast, [data-open], [data-lang]")) $("panel").hidden = true;
 });
 
 $("search").onsubmit = event => {
@@ -551,27 +589,69 @@ $("login").onsubmit = async event => {
 $("close").onclick = () => { $("found").hidden = true; $("q").focus(); };
 $("addAll").onclick = () => run($("addAll"), async () => {
   await api("queue", { items: found });
-  say(`Đã thêm ${found.length} bài.`);
+  say(t("Added {n} songs.", { n: found.length }));
 });
 $("clear").onclick = () => run($("clear"), async () => {
   const removed = queue;
   await api("clear", {});
   $("queueTitle").focus();
-  say(`Đã xoá ${removed.length} bài.`, () => api("queue", { items: removed }));
+  say(t("Removed {n} songs.", { n: removed.length }), () => api("queue", { items: removed }));
 });
 $("undo").onclick = () => run($("undo"), async () => {
   const work = undo;
   if (!work) return;
   await work();
-  say("Đã hoàn tác.");
+  say(t("Undone."));
   $("queueTitle").focus();
 });
-$("replay").onclick = () => run($("replay"), async () => { if (current) await api("play", current); });
+$("prev").onclick = () => run($("prev"), () => api("previous", {}));
 $("pause").onclick = () => run($("pause"), () => api("pause", {}));
 $("next").onclick = () => run($("next"), () => api("next", {}));
 $("volume").onchange = () => run($("volume"), () => api("volume", { value: $("volume").value }));
 
-const lost = () => { $("status").textContent = "Mất kết nối tới máy phát"; };
+const lost = () => { $("status").textContent = t("Lost the connection to the player"); };
+
+// Each marked element remembers its English text, which is the dictionary key.
+function translate() {
+  document.documentElement.lang = lang;
+  document.title = `Đâu đâu cũng là em · ${t("Music remote")}`;
+  for (const node of document.querySelectorAll("[data-i18n]")) {
+    node.dataset.en ??= node.textContent;
+    node.textContent = t(node.dataset.en);
+  }
+  for (const [mark, attribute] of [["i18nLabel", "aria-label"], ["i18nPlaceholder", "placeholder"], ["i18nTitle", "title"]]) {
+    for (const node of document.querySelectorAll(`[data-i18n-${mark.slice(4).toLowerCase()}]`)) {
+      node.dataset[mark + "En"] ??= node.getAttribute(attribute);
+      node.setAttribute(attribute, t(node.dataset[mark + "En"]));
+    }
+  }
+  for (const control of document.querySelectorAll("[data-lang]")) {
+    control.textContent = lang === "en" ? "VI" : "EN";
+    control.lang = lang === "en" ? "vi" : "en";
+    control.setAttribute("aria-label", lang === "en" ? "Chuyển sang tiếng Việt" : "Switch to English");
+  }
+  // Text built from data is redrawn from scratch.
+  shownTitle = null;
+  shownQueue = "";
+  say("");
+  $("error").textContent = $("loginError").textContent = "";
+  $("status").textContent = t("Connecting…");
+  $("barTitle").textContent = t("Nothing playing");
+  headline("");
+  drawQueue();
+  $("results").replaceChildren(...found.map(resultRow));
+  if (!$("panel").hidden) openPanel($("searchView").hidden ? "queue" : "search");
+}
+
+for (const control of document.querySelectorAll("[data-lang]")) {
+  control.onclick = () => {
+    lang = lang === "en" ? "vi" : "en";
+    localStorage.setItem("lang", lang);
+    translate();
+    if ($("gate").hidden) refresh().catch(lost);
+  };
+}
+translate();
 setInterval(() => { if ($("gate").hidden) refresh().catch(lost); }, 2000);
 refresh().catch(lost);
 </script>

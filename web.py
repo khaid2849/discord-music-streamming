@@ -54,7 +54,7 @@ def search(query):
     if query.startswith(("http://", "https://")):
         # yt-dlp will fetch any URL it is given, so only YouTube gets through.
         if urlsplit(query).hostname not in YOUTUBE_HOSTS:
-            raise ValueError("Chỉ nhận link YouTube")
+            raise ValueError("Only YouTube links are accepted")
         target = query
     else:
         target = f"ytsearch10:{query}"
@@ -77,7 +77,7 @@ def search(query):
 def track(data):
     """Validate a track sent by the browser."""
     if not isinstance(data, dict) or not VIDEO_ID.fullmatch(str(data.get("id"))):
-        raise ValueError("ID bài hát không hợp lệ")
+        raise ValueError("Invalid song ID")
     return {"id": data["id"], "title": str(data.get("title") or data["id"])[:200]}
 
 
@@ -158,7 +158,7 @@ class Chrome:
             await asyncio.sleep(0.5)
             if await self.running():
                 return
-        raise ConnectionError("Không mở được Chrome")
+        raise ConnectionError("Could not open Chrome")
 
 
 class Player:
@@ -166,6 +166,8 @@ class Player:
         self.chrome = chrome
         self.queue = []  # shortcut: lost on restart, save to disk if that hurts
         self.current = None
+        self.history = []  # songs left behind, newest last
+        self.seen = None  # the song on screen, whoever picked it
         self.started = 0.0
         self.volume = None
         self.restore_volume = False
@@ -175,10 +177,25 @@ class Player:
     def now(self):
         return asyncio.get_running_loop().time()
 
-    async def play(self, item):
+    def visit(self, item):
+        if self.seen and self.seen["id"] != item["id"]:
+            self.history.append(self.seen)
+            del self.history[:-100]
+        self.seen = item
+
+    def loading_other(self, state):
+        """Whether Chrome still shows the page before the song just asked for."""
+        loading = self.current is not None and self.now() - self.started < GRACE
+        return loading and state["id"] != self.current["id"]
+
+    async def play(self, item, remember=True):
         await self.chrome.start()
         await self.chrome.send("Page.navigate", url=f"https://www.youtube.com/watch?v={item['id']}")
         self.current, self.started = item, self.now()
+        if remember:
+            self.visit(item)
+        else:
+            self.seen = item
         self.restore_volume = self.volume is not None  # a new page starts at YouTube's own level
 
     async def apply_volume(self):
@@ -194,6 +211,16 @@ class Player:
         else:
             await self.chrome.evaluate("document.querySelector('.ytp-next-button')?.click()")
 
+    async def previous(self):
+        if not self.history:
+            await self.chrome.evaluate("document.getElementById('movie_player')?.seekTo(0, true); null")
+            return
+        back, left = self.history[-1], self.seen
+        await self.play(back, remember=False)
+        self.history.pop()
+        if left:
+            self.queue.insert(0, left)  # so "next" comes back here
+
     async def add(self, items, at=None):
         at = len(self.queue) if at is None else max(0, int(at))
         self.queue[at:at] = items
@@ -204,12 +231,12 @@ class Player:
 
     async def tick(self):
         async with self.lock:
-            if not (self.queue or self.restore_volume or self.announcer):
-                return
             state = await self.chrome.evaluate(STATE_JS)
             if state and state["video"] and self.restore_volume:
                 await self.apply_volume()
                 self.restore_volume = False
+            if state and state["video"] and state.get("id") and not state["ad"] and not self.loading_other(state):
+                self.visit({"id": state["id"], "title": state["title"]})
             if self.queue and state and should_advance(state, self.now() - self.started):
                 await self.next()
                 return  # the state read above belongs to the song just left
@@ -219,9 +246,8 @@ class Player:
         """Outside the lock: a slow Discord must not hold up the buttons."""
         if not (self.announcer and state and state["video"] and state["id"]) or state["ad"]:
             return
-        loading = self.current is not None and self.now() - self.started < GRACE
-        if loading and state["id"] != self.current["id"]:
-            return  # still the previous page
+        if self.loading_other(state):
+            return
         try:
             await self.announcer.update(
                 (state["id"], self.started), not (state["paused"] or state["ended"]),
@@ -242,6 +268,8 @@ class Player:
             )
         elif name == "next":
             await self.next()
+        elif name == "previous":
+            await self.previous()
         elif name == "volume":
             self.volume = max(0, min(100, int(data["value"])))
             await self.apply_volume()
@@ -295,7 +323,7 @@ def make_app(player, allowed_hosts, answer):
             raise web.HTTPUnsupportedMediaType()
         try:
             if request.path not in ("/", "/api/login") and not gate.passed(request.cookies.get(COOKIE, "")):
-                return web.json_response({"error": "Cần trả lời câu hỏi"}, status=401)
+                return web.json_response({"error": "Answer the question first"}, status=401)
             return await handler(request)
         except (ValueError, KeyError, TypeError) as error:
             return web.json_response({"error": str(error)}, status=400)
@@ -308,10 +336,10 @@ def make_app(player, allowed_hosts, answer):
         # Behind Tailscale every connection is local; the visitor is the last forwarded address.
         client = request.headers.get("X-Forwarded-For", request.remote or "").split(",")[-1].strip()
         if gate.blocked(client):
-            return web.json_response({"error": "Sai nhiều lần quá, thử lại sau 10 phút"}, status=429)
+            return web.json_response({"error": "Too many wrong answers, try again in 10 minutes"}, status=429)
         if not gate.try_answer(str(data["answer"]), client):
             log.warning("Wrong answer from %s", client)
-            return web.json_response({"error": "Chưa đúng, thử lại"}, status=401)
+            return web.json_response({"error": "Not quite, try again"}, status=401)
         response = web.json_response({})
         response.set_cookie(
             COOKIE, gate.token, max_age=30 * 86400, path="", httponly=True, samesite="Strict",
