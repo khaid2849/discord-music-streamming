@@ -98,6 +98,17 @@ Chrome này dùng profile riêng và mở cổng gỡ lỗi `127.0.0.1:9222`: ch
 Lỗi khi tìm bài thường do `yt-dlp` cũ: `.venv/bin/pip install -U yt-dlp` rồi
 `systemctl --user restart discord-web`.
 
+## Chặn quảng cáo
+
+Cài uBlock Origin Lite bằng chính sách Chrome, áp dụng cho **mọi profile Chrome** trên máy:
+
+```bash
+sudo install -Dm644 chrome-adblock.json /etc/opt/chrome/policies/managed/discord-music-adblock.json
+systemctl --user restart discord-web
+```
+
+Gỡ: xoá file đó trong `/etc/opt/chrome/policies/managed/` rồi khởi động lại Chrome.
+
 ## Lưu ý
 
 - Bot đặt loa ảo `discord_stream` làm loa mặc định, nên **máy Ubuntu sẽ không phát ra loa thật**, và mọi âm thanh của máy (kể cả thông báo) đều vào voice.
