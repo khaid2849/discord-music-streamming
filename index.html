@@ -118,7 +118,7 @@ const $ = id => document.getElementById(id);
 let found = [], queue = [], shownQueue = "", undo = null;
 
 async function api(path, body) {
-  const response = await fetch("/api/" + path, body && {
+  const response = await fetch(location.pathname.replace(/\/?$/, "/") + "api/" + path, body && {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),

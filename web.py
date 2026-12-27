@@ -1,6 +1,8 @@
 """Web remote: search with yt-dlp, play the result in Chrome on this machine."""
 
 import asyncio
+import base64
+import hmac
 import json
 import logging
 import os
@@ -229,12 +231,26 @@ class Player:
             raise web.HTTPNotFound()
 
 
-def make_app(player, allowed_host):
+def authorized(header, password):
+    """Check an HTTP Basic header; any user name, the password must match."""
+    try:
+        scheme, encoded = header.split(" ", 1)
+        given = base64.b64decode(encoded, validate=True).partition(b":")[2]
+    except ValueError:
+        return False
+    return scheme.lower() == "basic" and hmac.compare_digest(given, password.encode())
+
+
+def make_app(player, allowed_hosts, password):
     @web.middleware
     async def guard(request, handler):
         # Host check stops DNS rebinding; the JSON type stops other sites posting here.
-        if request.host != allowed_host:
-            raise web.HTTPForbidden(text="Mở trang bằng đúng địa chỉ IP đã cấu hình")
+        if request.host not in allowed_hosts:
+            raise web.HTTPForbidden(text="Mở trang bằng đúng địa chỉ đã cấu hình")
+        if not authorized(request.headers.get("Authorization", ""), password):
+            raise web.HTTPUnauthorized(
+                headers={"WWW-Authenticate": 'Basic realm="Dieu khien nhac", charset="UTF-8"'}
+            )
         if request.method == "POST" and request.content_type != "application/json":
             raise web.HTTPUnsupportedMediaType()
         try:
@@ -295,7 +311,11 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     host = os.environ.get("WEB_HOST") or "127.0.0.1"
     port = int(os.environ.get("WEB_PORT") or 8765)
-    app = make_app(Player(Chrome()), f"{host}:{port}")
+    password = os.environ.get("WEB_PASSWORD")
+    if not password:  # the page may be public, so never start open
+        raise SystemExit("Đặt WEB_PASSWORD trong .env")
+    hosts = {f"{host}:{port}", os.environ.get("WEB_PUBLIC_HOST") or f"{host}:{port}"}
+    app = make_app(Player(Chrome()), hosts, password)
     web.run_app(app, host=host, port=port, access_log=None)
 
 

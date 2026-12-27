@@ -1,3 +1,4 @@
+import base64
 import unittest
 from unittest import mock
 
@@ -41,18 +42,36 @@ class InputTest(unittest.TestCase):
                 web.track({"id": bad})
 
 
+def login(password):
+    return "Basic " + base64.b64encode(f"any:{password}".encode()).decode()
+
+
 class ServerTest(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         chrome = mock.Mock(start=mock.AsyncMock(), send=mock.AsyncMock())
         chrome.evaluate = mock.AsyncMock(return_value=None)
         self.player = web.Player(chrome)
-        server = TestServer(web.make_app(self.player, "allowed:1"))
+        server = TestServer(web.make_app(self.player, {"allowed:1", "public.example"}, "secret"))
         self.client = TestClient(server)
         await self.client.start_server()
         self.addAsyncCleanup(self.client.close)
 
     async def post(self, path, host="allowed:1", **kwargs):
-        return await self.client.post(path, headers={"Host": host}, **kwargs)
+        headers = {"Host": host, "Authorization": login("secret")}
+        return await self.client.post(path, headers=headers, **kwargs)
+
+    async def test_nothing_is_served_without_the_password(self):
+        for authorization in (None, login("wrong"), login(""), "Basic !!!", "Bearer secret", "Basic"):
+            headers = {"Host": "public.example"}
+            if authorization:
+                headers["Authorization"] = authorization
+            for method, path in (("GET", "/"), ("GET", "/api/state"), ("POST", "/api/play")):
+                response = await self.client.request(method, path, headers=headers, json=SONG)
+                self.assertEqual(response.status, 401, (authorization, path))
+                self.assertIn("Basic", response.headers["WWW-Authenticate"])
+        self.player.chrome.send.assert_not_awaited()
+        page = await self.client.get("/", headers={"Host": "public.example", "Authorization": login("secret")})
+        self.assertEqual(page.status, 200)
 
     async def test_blocks_other_hosts_and_form_posts(self):
         self.assertEqual((await self.post("/api/clear", host="evil:1", json={})).status, 403)

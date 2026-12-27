@@ -81,7 +81,12 @@ sudo tailscale up
 `web.py` tìm bài bằng `yt-dlp` rồi mở trên một cửa sổ Chrome riêng của máy này; tiếng đi vào
 loa ảo nên bot phát luôn. Cần Google Chrome và phiên desktop đang đăng nhập.
 
-Đặt trong `.env`: `WEB_HOST` là IP Tailscale của máy (`tailscale ip -4`), `WEB_PORT` mặc định 8765.
+Đặt trong `.env`: `WEB_PASSWORD` (bắt buộc), `WEB_PUBLIC_HOST` là tên miền của máy trong
+Tailscale, `WEB_HOST=127.0.0.1`, `WEB_PORT=8765`. Tạo mật khẩu:
+
+```bash
+python3 -c 'import secrets; print(secrets.token_urlsafe(12))'
+```
 
 ```bash
 cp discord-web.service ~/.config/systemd/user/
@@ -89,14 +94,15 @@ systemctl --user daemon-reload
 systemctl --user enable --now discord-web
 ```
 
-Mở `http://<WEB_HOST>:8765` từ máy khác. Webapp **không có mật khẩu**: ai tới được địa chỉ đó
-đều điều khiển được, nên đừng đặt `0.0.0.0` hay mở cổng ra internet.
+Mở ra internet bằng Tailscale Funnel, gắn vào đường dẫn `/music` (người xem không cần Tailscale):
 
-Chrome này dùng profile riêng và mở cổng gỡ lỗi `127.0.0.1:9222`: chương trình khác trên máy
-điều khiển được nó, nên cân nhắc trước khi đăng nhập tài khoản Google vào đó.
+```bash
+sudo tailscale funnel --bg --set-path=/music http://127.0.0.1:8765
+```
 
-Lỗi khi tìm bài thường do `yt-dlp` cũ: `.venv/bin/pip install -U yt-dlp` rồi
-`systemctl --user restart discord-web`.
+Mở `https://<WEB_PUBLIC_HOST>/music/`, tên đăng nhập gõ gì cũng được, mật khẩu là `WEB_PASSWORD`.
+Ai có mật khẩu đều điều khiển được. Gỡ khỏi internet:
+`sudo tailscale funnel --https=443 --set-path=/music off`
 
 ## Chặn quảng cáo
 
