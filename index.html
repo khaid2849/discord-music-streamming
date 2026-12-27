@@ -2,133 +2,269 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101118">
 <title>Điều khiển nhạc</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    color-scheme: light dark;
-    --paper: light-dark(#f4f5f6, #121315);
-    --surface: light-dark(#ffffff, #1c1e21);
-    --ink: light-dark(#17181a, #eef0f2);
-    --soft: light-dark(#5a5f66, #a2a8b0);
-    --fill: light-dark(#e8eaed, #2a2d31);
+    color-scheme: dark;
+    --base: #101118;
+    --ink: #f4f3f7;
+    --soft: #b4b3c2;
+    --panel: rgb(255 255 255 / .06);
+    --panel-hover: rgb(255 255 255 / .11);
+    --line: rgb(255 255 255 / .1);
+    --accent: linear-gradient(135deg, #ff8a7a, #ffc36b);
+    --on-accent: #241012;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; min-height: 100vh; background: var(--base); color: var(--ink); font: 15px/1.45 "Be Vietnam Pro", system-ui, sans-serif; }
   [hidden] { display: none !important; }
   h1, h2, p, ul { margin: 0; }
-  h1 { font-size: 1.35rem; line-height: 1.3; overflow-wrap: anywhere; }
-  h2 { font-size: 1.05rem; margin-right: auto; }
-  .soft { color: var(--soft); font-size: .875rem; font-variant-numeric: tabular-nums; }
+  ul { list-style: none; padding: 0; }
+  h2 { font-size: 1.25rem; font-weight: 800; margin-right: auto; scroll-margin-top: 16px; }
+  .soft { color: var(--soft); font-size: .82rem; font-variant-numeric: tabular-nums; }
+  .clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
   button, input { font: inherit; color: inherit; }
   button {
-    min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px;
-    background: var(--fill); font-weight: 600; cursor: pointer; touch-action: manipulation;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-width: 44px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px;
+    background: var(--panel-hover); font-weight: 600; cursor: pointer; touch-action: manipulation;
+    transition: transform .15s, filter .15s, background-color .15s;
   }
-  button.main { background: var(--ink); color: var(--paper); }
-  button:hover { filter: brightness(.95); }
+  button:hover { filter: brightness(1.18); }
+  button:active { transform: scale(.96); }
   button[aria-busy] { opacity: .55; cursor: progress; }
-  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  button.main { background: var(--accent); color: var(--on-accent); }
+  button.icon { width: 44px; padding: 0; }
+  button.ghost { background: transparent; }
+  svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
+  :focus-visible { outline: 2px solid #9ee6dc; outline-offset: 2px; }
 
-  main {
-    display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
-    gap: 32px; align-items: start; max-width: 1080px; margin: 0 auto; padding: 24px;
+  .backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+  .backdrop::before, .backdrop::after { content: ""; position: absolute; inset: 0; }
+  .backdrop::before {
+    background:
+      radial-gradient(60% 55% at 8% 0%, rgb(232 96 110 / .42), transparent 70%),
+      radial-gradient(55% 50% at 92% 8%, rgb(52 150 190 / .38), transparent 70%),
+      radial-gradient(60% 55% at 55% 105%, rgb(226 158 70 / .24), transparent 70%),
+      radial-gradient(45% 45% at 42% 30%, rgb(60 170 140 / .2), transparent 70%);
   }
-  .now { position: sticky; top: 24px; display: grid; gap: 12px; padding: 16px; border-radius: 16px; background: var(--surface); }
-  .cover { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; background: var(--fill); }
-  progress { width: 100%; height: 6px; border: 0; border-radius: 3px; overflow: hidden; background: var(--fill); }
-  progress::-webkit-progress-bar { background: var(--fill); }
-  progress::-webkit-progress-value { background: var(--ink); }
-  progress::-moz-progress-bar { background: var(--ink); }
-  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .volume { display: flex; align-items: center; gap: 12px; min-height: 44px; }
-  input[type=range] { flex: 1; min-width: 0; accent-color: var(--ink); }
+  .backdrop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.4); filter: blur(70px) saturate(1.6); opacity: .55; }
+  .backdrop::after { background: linear-gradient(rgb(16 17 24 / .25), rgb(16 17 24 / .88) 75%); }
 
-  .browse { display: grid; gap: 24px; min-width: 0; }
-  form { display: flex; gap: 8px; }
-  input[type=search] { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; border: 1px solid var(--soft); border-radius: 10px; background: var(--surface); }
-  .message { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-  .message:has(#notice:empty):has(#undo[hidden]) { margin-bottom: -24px; }
-  .head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-  ul { list-style: none; padding: 0; }
-  li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 4px 12px; padding: 12px 0; }
-  li img { grid-row: span 2; width: 112px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--fill); }
-  li .name { overflow-wrap: anywhere; }
-  li .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  li .actions .soft { margin-right: auto; }
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; max-width: 1440px; margin: 0 auto; padding: 24px 24px 148px; }
+  .browse { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; min-width: 0; }
 
-  .gate { display: grid; gap: 12px; max-width: 420px; margin: 0 auto; padding: 24px 12px; }
-  .gate h1 { font-size: 1.15rem; }
-  .gate input { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; border: 1px solid var(--soft); border-radius: 10px; background: var(--surface); }
+  .top { display: flex; gap: 10px; align-items: center; }
+  .search { display: flex; flex: 1; min-width: 0; align-items: center; gap: 8px; padding: 4px 4px 4px 18px; border: 1px solid var(--line); border-radius: 999px; background: rgb(16 17 24 / .55); backdrop-filter: blur(18px); }
+  .search:focus-within { border-color: #9ee6dc; }
+  .search input { flex: 1; min-width: 0; height: 44px; border: 0; background: transparent; outline: 0; }
+  .search input::placeholder, .gate input::placeholder { color: var(--soft); }
+  .queue-link { display: none; }
 
-  @media (max-width: 760px) {
-    main { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 12px; }
-    .now { position: static; }
-    .cover { max-height: 160px; }
-    li { grid-template-columns: 88px minmax(0, 1fr); }
-    li img { width: 88px; }
+  .hero { display: flex; gap: 24px; align-items: flex-end; min-width: 0; }
+  .hero img { flex: 0 0 min(340px, 42%); min-width: 0; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 18px; box-shadow: 0 24px 60px rgb(0 0 0 / .45); }
+  .hero > div { min-width: 0; }
+  .hero h1 { font-size: clamp(1.6rem, 1rem + 2vw, 2.7rem); font-weight: 800; line-height: 1.18; letter-spacing: -.02em; -webkit-line-clamp: 3; }
+  .hero p { margin-bottom: 8px; font-weight: 600; }
+
+  .head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .moods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .mood {
+    position: relative; overflow: hidden; height: 108px; padding: 14px 16px; border-radius: 18px;
+    justify-content: flex-start; align-items: flex-end; text-align: left; font-size: 1.08rem; font-weight: 800;
+    background: linear-gradient(135deg, oklch(.56 .13 var(--hue)), oklch(.38 .09 calc(var(--hue) + 45)));
   }
+  .mood:hover { transform: translateY(-3px); filter: brightness(1.1); }
+  .mood svg { position: absolute; top: -6px; right: -10px; width: 76px; height: 76px; opacity: .22; transform: rotate(18deg); }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .card { display: grid; grid-template-rows: auto 1fr auto; gap: 8px; padding: 10px; border-radius: 16px; background: var(--panel); transition: background-color .15s; }
+  .card:hover, .card:focus-within { background: var(--panel-hover); }
+  .art { position: relative; }
+  .art img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; background: var(--panel); }
+  .art button { position: absolute; right: 6px; bottom: 6px; width: 44px; padding: 0; box-shadow: 0 6px 18px rgb(0 0 0 / .45); }
+  .card .name { font-weight: 600; font-size: .92rem; }
+  .card .foot { display: flex; align-items: center; justify-content: space-between; }
+
+  .side { position: sticky; top: 24px; max-height: calc(100vh - 160px); overflow: auto; padding: 18px; border: 1px solid var(--line); border-radius: 22px; background: rgb(22 23 32 / .62); backdrop-filter: blur(22px); }
+  .side li { display: grid; grid-template-columns: 64px minmax(0, 1fr) 44px; gap: 12px; align-items: center; padding: 6px; border-radius: 12px; }
+  .side li:hover, .side li:focus-within { background: var(--panel); }
+  .side li img { width: 64px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px; background: var(--panel); }
+  .side li .name { font-size: .88rem; }
+
+  .player {
+    position: fixed; z-index: 2; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); grid-template-areas: "now transport volume";
+    gap: 8px 24px; align-items: center; padding: 12px 18px; border: 1px solid var(--line); border-radius: 22px;
+    background: rgb(24 25 35 / .82); backdrop-filter: blur(26px) saturate(1.4); box-shadow: 0 18px 50px rgb(0 0 0 / .45);
+  }
+  .now { grid-area: now; display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .thumb { flex: none; display: grid; place-items: center; width: 56px; height: 56px; overflow: hidden; border-radius: 12px; background: var(--accent); color: var(--on-accent); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .now div { min-width: 0; }
+  .now .name { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
+  .transport { grid-area: transport; display: grid; gap: 4px; justify-items: center; }
+  .buttons { display: flex; align-items: center; gap: 12px; }
+  #pause { width: 52px; min-height: 52px; padding: 0; }
+  #pause svg { width: 24px; height: 24px; }
+  .timeline { display: flex; align-items: center; gap: 10px; width: 100%; }
+  progress { flex: 1; min-width: 0; height: 5px; border: 0; border-radius: 9px; overflow: hidden; background: var(--line); }
+  progress::-webkit-progress-bar { background: var(--line); }
+  progress::-webkit-progress-value { background: var(--accent); }
+  progress::-moz-progress-bar { background: var(--accent); }
+  .volume { grid-area: volume; justify-self: end; display: flex; align-items: center; gap: 10px; width: min(220px, 100%); min-height: 32px; }
+  input[type=range] { flex: 1; min-width: 0; accent-color: #ffa975; cursor: pointer; }
+
+  .toast { position: fixed; z-index: 3; left: 50%; bottom: 120px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100% - 24px); padding: 8px 10px 8px 20px; min-height: 52px; border-radius: 26px; background: #f4f3f7; color: #15161d; font-weight: 600; box-shadow: 0 12px 36px rgb(0 0 0 / .45); }
+  .toast button { flex: none; background: #15161d; color: #f4f3f7; }
+  .toast:has(#notice:empty):has(#error:empty):has(#undo[hidden]) { opacity: 0; pointer-events: none; }
+  #error:not(:empty) { color: #a3152b; }
+
+  .gate { display: grid; place-items: center; min-height: 100vh; padding: 20px; }
+  .gate > div { display: grid; gap: 18px; justify-items: center; width: min(440px, 100%); padding: 32px 24px; border: 1px solid var(--line); border-radius: 28px; background: rgb(22 23 32 / .66); backdrop-filter: blur(24px); text-align: center; }
+  .gate .thumb { width: 68px; height: 68px; border-radius: 22px; }
+  .gate .thumb svg { width: 34px; height: 34px; }
+  .gate h1 { font-size: 1.12rem; line-height: 1.55; font-weight: 600; }
+  .gate form { display: flex; gap: 8px; width: 100%; }
+  .gate input { flex: 1; min-width: 0; height: 48px; padding: 0 20px; border: 1px solid var(--line); border-radius: 999px; background: rgb(16 17 24 / .7); }
+  .gate button { min-height: 48px; padding: 0 24px; }
+  #loginError { color: #ff9d9d; font-weight: 600; }
+
+  @media (max-width: 900px) {
+    .app { grid-template-columns: minmax(0, 1fr); padding: 14px 14px 196px; }
+    .side { position: static; max-height: none; padding: 14px; }
+    .queue-link { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 6px; min-width: 52px; min-height: 52px; padding: 0 12px; border-radius: 999px; background: var(--panel-hover); color: var(--ink); font-weight: 600; text-decoration: none; }
+    .hero { flex-direction: column; align-items: stretch; gap: 14px; }
+    .hero img { flex: none; width: 100%; }
+    .moods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .player { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "now buttons" "time time" "volume volume"; gap: 6px 10px; padding: 10px 12px; }
+    .transport { display: contents; }
+    .buttons { grid-area: buttons; gap: 4px; }
+    .timeline { grid-area: time; }
+    .volume { justify-self: stretch; width: auto; }
+    .thumb { width: 48px; height: 48px; }
+    .toast { bottom: 172px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" hidden>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 5.4v13.2a1 1 0 0 0 1.55.83L15 13v6h3.5V5H15v6L5.55 4.57A1 1 0 0 0 4 5.4z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M10.75 4h2.5v6.75H20v2.5h-6.75V20h-2.5v-6.75H4v-2.5h6.75z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.4 4.6 12 10.2l5.6-5.6 1.8 1.8-5.6 5.6 5.6 5.6-1.8 1.8-5.6-5.6-5.6 5.6-1.8-1.8 5.6-5.6-5.6-5.6z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 0 1 5.97 12.04l4.74 4.74-1.77 1.77-4.74-4.74A7.5 7.5 0 1 1 10.5 3zm0 2.5a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M3 9h4l5.5-4.5v15L7 15H3zm12.5-1.2a5 5 0 0 1 0 8.4v-2.5a3 3 0 0 0 0-3.4zm0-4a9 9 0 0 1 0 16.4V18a7 7 0 0 0 0-12z"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 4.5 20 2v14.5a3.5 3.5 0 1 1-2-3.16V6.5l-7 1.6v10.4a3.5 3.5 0 1 1-2-3.16z"/></symbol>
+  <symbol id="i-queue" viewBox="0 0 24 24"><path d="M3 5h13v2.2H3zm0 5.4h13v2.2H3zm0 5.4h8V18H3zm14-4 6 3.6-6 3.6z"/></symbol>
+</svg>
+
+<div class="backdrop" aria-hidden="true"><img id="ambient" alt="" hidden></div>
+
 <section class="gate" id="gate" hidden>
-  <h1><label for="answer">Điền từ còn thiếu trong cụm từ sau để truy cập sử dụng tính năng của bot: “Cứ yêu đi, cứ ... đi”</label></h1>
-  <form id="login">
-    <input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" required>
-    <button class="main" id="enter">Vào</button>
-  </form>
-  <p id="loginError" role="alert" hidden></p>
+  <div>
+    <span class="thumb"><svg aria-hidden="true"><use href="#i-music"/></svg></span>
+    <h1><label for="answer">Điền từ còn thiếu trong cụm từ sau để truy cập sử dụng tính năng của bot: “Cứ yêu đi, cứ ... đi”</label></h1>
+    <form id="login">
+      <input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Từ còn thiếu" required>
+      <button class="main" id="enter">Vào</button>
+    </form>
+    <p id="loginError" role="alert" hidden></p>
+  </div>
 </section>
 
-<main id="app" hidden>
-  <section class="now" aria-label="Bài đang phát">
-    <img class="cover" id="cover" alt="" hidden>
-    <p class="soft" id="status">Đang kết nối…</p>
-    <h1 id="title">Chưa phát gì</h1>
-    <progress id="progress" max="1" value="0" aria-label="Tiến độ bài hát"></progress>
-    <p class="soft" id="time">0:00 / 0:00</p>
-    <div class="controls">
-      <button class="main" id="pause">Phát</button>
-      <button id="next">Bài tiếp</button>
-    </div>
-    <label class="volume">Âm lượng <input type="range" id="volume" min="0" max="100" value="100"></label>
-  </section>
-
+<main class="app" id="app" hidden>
   <div class="browse">
-    <form id="search">
-      <input type="search" id="q" placeholder="Tên bài hoặc link YouTube" aria-label="Tên bài hoặc link YouTube" required>
-      <button class="main" id="find">Tìm</button>
-    </form>
-    <p id="error" role="alert" hidden></p>
-    <div class="message" role="status">
-      <span id="notice"></span>
-      <button id="undo" hidden>Hoàn tác</button>
+    <div class="top">
+      <form class="search" id="search">
+        <svg aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="search" id="q" placeholder="Tên bài hoặc link YouTube" aria-label="Tên bài hoặc link YouTube" required>
+        <button class="main" id="find">Tìm</button>
+      </form>
+      <a class="queue-link" href="#queueTitle" aria-label="Đến hàng đợi"><svg aria-hidden="true"><use href="#i-queue"/></svg><span id="queueCount"></span></a>
     </div>
 
     <section id="found" aria-labelledby="foundTitle" hidden>
       <div class="head">
         <h2 id="foundTitle">Kết quả</h2>
         <button id="addAll">Thêm tất cả</button>
-        <button id="close">Đóng</button>
+        <button class="icon ghost" id="close" aria-label="Đóng kết quả"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
-      <ul id="results"></ul>
+      <ul class="cards" id="results"></ul>
     </section>
 
-    <section aria-labelledby="queueTitle">
-      <div class="head">
-        <h2 id="queueTitle" tabindex="-1">Hàng đợi</h2>
-        <button id="clear" hidden>Xoá hết</button>
+    <section class="hero" aria-label="Bài đang phát">
+      <img id="cover" alt="" hidden>
+      <div>
+        <p class="soft" id="status">Đang kết nối…</p>
+        <h1 class="clamp" id="title">Hôm nay nghe gì?</h1>
       </div>
-      <ul id="queue"></ul>
-      <p class="soft" id="empty" hidden>Chưa có bài nào chờ. Tìm một bài rồi bấm “Thêm”.</p>
+    </section>
+
+    <section aria-labelledby="moodTitle">
+      <div class="head"><h2 id="moodTitle">Chọn nhanh theo gu</h2></div>
+      <div class="moods" id="moods"></div>
     </section>
   </div>
+
+  <aside class="side" aria-labelledby="queueTitle">
+    <div class="head">
+      <h2 id="queueTitle" tabindex="-1">Hàng đợi</h2>
+      <button class="ghost" id="clear" hidden>Xoá hết</button>
+    </div>
+    <ul id="queue"></ul>
+    <p class="soft" id="empty" hidden>Chưa có bài nào chờ. Tìm một bài rồi bấm dấu cộng.</p>
+  </aside>
 </main>
+
+<footer class="player" id="player" aria-label="Trình phát" hidden>
+  <div class="now">
+    <span class="thumb"><svg aria-hidden="true" id="noCover"><use href="#i-music"/></svg><img id="mini" alt="" hidden></span>
+    <div>
+      <span class="name" id="barTitle">Chưa phát gì</span>
+      <span class="soft" id="barStatus"></span>
+    </div>
+  </div>
+  <div class="transport">
+    <div class="buttons">
+      <button class="main" id="pause" aria-label="Phát"><svg aria-hidden="true"><use id="pauseIcon" href="#i-play"/></svg></button>
+      <button class="icon ghost" id="next" aria-label="Bài tiếp"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+    </div>
+    <div class="timeline">
+      <span class="soft" id="elapsed">0:00</span>
+      <progress id="progress" max="1" value="0" aria-label="Tiến độ bài hát"></progress>
+      <span class="soft" id="duration">0:00</span>
+    </div>
+  </div>
+  <label class="volume"><svg aria-hidden="true"><use href="#i-volume"/></svg><span class="sr">Âm lượng</span><input type="range" id="volume" min="0" max="100" value="100"></label>
+</footer>
+
+<div class="toast">
+  <span id="notice" role="status"></span>
+  <span id="error" role="alert"></span>
+  <button id="undo" hidden>Hoàn tác</button>
+</div>
 
 <script>
 const $ = id => document.getElementById(id);
-let found = [], queue = [], shownQueue = "", undo = null;
+let found = [], queue = [], shownQueue = "", undo = null, noticeTimer = 0, errorTimer = 0;
+
+// [label, search phrase, hue]
+const MOODS = [
+  ["Nhạc trẻ", "nhạc trẻ hay nhất", 20], ["Lofi chill", "lofi chill việt", 200],
+  ["US-UK", "US-UK top hits", 250], ["Rap Việt", "rap việt hay nhất", 55],
+  ["Bolero", "nhạc bolero trữ tình", 350], ["EDM", "EDM remix hay nhất", 305],
+  ["Acoustic", "acoustic việt nhẹ nhàng", 150], ["K-Pop", "kpop hits playlist", 0],
+];
 
 async function api(path, body) {
   const response = await fetch(location.pathname.replace(/\/?$/, "/") + "api/" + path, body && {
@@ -144,28 +280,36 @@ async function api(path, body) {
 
 function show(unlocked) {
   const wasLocked = !$("gate").hidden;
-  $("app").hidden = !unlocked;
+  $("app").hidden = $("player").hidden = !unlocked;
   $("gate").hidden = unlocked;
   if (!unlocked && !wasLocked) $("answer").focus();
 }
 
 function say(text, undoWork = null) {
+  clearTimeout(noticeTimer);
   $("notice").textContent = text;
   undo = undoWork;
   $("undo").hidden = !undoWork;
+  // The toast floats over the page, so it must go away by itself; "…" means still working.
+  if (text && !text.endsWith("…")) noticeTimer = setTimeout(() => say(""), undoWork ? 10000 : 4000);
+}
+
+function fail(message) {
+  clearTimeout(errorTimer);
+  $("error").textContent = message;
+  errorTimer = setTimeout(() => { $("error").textContent = ""; }, 8000);
 }
 
 // aria-busy instead of disabled, so the pressed control keeps keyboard focus.
 async function run(control, work) {
   if (control.hasAttribute("aria-busy")) return;
   control.setAttribute("aria-busy", "true");
-  $("error").hidden = true;
+  $("error").textContent = "";
   try {
     await work();
     await refresh();
   } catch (error) {
-    $("error").textContent = error.message;
-    $("error").hidden = false;
+    fail(error.message);
   } finally {
     control.removeAttribute("aria-busy");
   }
@@ -175,8 +319,18 @@ function element(tag, properties) {
   return Object.assign(document.createElement(tag), properties);
 }
 
-function button(label, track, work) {
-  const control = element("button", { textContent: label });
+function icon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  use.setAttribute("href", "#i-" + name);
+  svg.setAttribute("aria-hidden", "true");
+  svg.append(use);
+  return svg;
+}
+
+function button(className, symbol, label, track, work) {
+  const control = element("button", { className, title: label });
+  control.append(icon(symbol));
   control.setAttribute("aria-label", `${label}: ${track.title}`);
   control.onclick = () => run(control, work);
   return control;
@@ -184,26 +338,40 @@ function button(label, track, work) {
 
 const clock = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
 const thumbnail = id => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg`;
+const picture = track => element("img", { src: thumbnail(track.id), alt: "", loading: "lazy" });
+const label = track => element("span", { className: "name clamp", textContent: track.title, title: track.title });
 
-function row(track, ...buttons) {
-  const item = element("li"), actions = element("div", { className: "actions" });
-  actions.append(element("span", { className: "soft", textContent: track.duration ? clock(track.duration) : "" }), ...buttons);
-  item.append(
-    element("img", { src: thumbnail(track.id), alt: "", loading: "lazy" }),
-    element("span", { className: "name", textContent: track.title }),
-    actions);
+function card(track) {
+  const item = element("li", { className: "card" });
+  const art = element("div", { className: "art" });
+  art.append(picture(track), button("main", "play", "Phát", track, async () => {
+    say(`Đang mở “${track.title}”…`);
+    try { await api("play", track); } finally { say(""); }
+  }));
+  const foot = element("div", { className: "foot" });
+  foot.append(element("span", { className: "soft", textContent: track.duration ? clock(track.duration) : "" }),
+    button("icon ghost", "plus", "Thêm vào hàng đợi", track, async () => {
+      await api("queue", { items: [track] });
+      say(`Đã thêm “${track.title}”.`);
+    }));
+  item.append(art, label(track), foot);
   return item;
 }
 
 function drawQueue() {
-  $("queue").replaceChildren(...queue.map((track, index) => row(track, button("Bỏ", track, async () => {
-    await api("remove", { value: index, id: track.id });
-    await refresh();
-    const next = $("queue").children[Math.min(index, queue.length - 1)];
-    (next ? next.querySelector("button") : $("queueTitle")).focus();
-    say(`Đã bỏ “${track.title}”.`, () => api("queue", { items: [track], at: index }));
-  }))));
+  $("queue").replaceChildren(...queue.map((track, index) => {
+    const item = element("li");
+    item.append(picture(track), label(track), button("icon ghost", "close", "Bỏ", track, async () => {
+      await api("remove", { value: index, id: track.id });
+      await refresh();
+      const next = $("queue").children[Math.min(index, queue.length - 1)];
+      (next ? next.querySelector("button") : $("queueTitle")).focus();
+      say(`Đã bỏ “${track.title}”.`, () => api("queue", { items: [track], at: index }));
+    }));
+    return item;
+  }));
   $("queueTitle").textContent = queue.length ? `Hàng đợi (${queue.length} bài)` : "Hàng đợi";
+  $("queueCount").textContent = queue.length || "";
   $("clear").hidden = !queue.length;
   $("empty").hidden = !!queue.length;
 }
@@ -212,17 +380,25 @@ async function refresh() {
   const state = await api("state");
   show(true);
   const player = state.player && state.player.video ? state.player : null;
-  $("status").textContent = !player ? "Đang chờ bài" :
-    player.ad ? "Đang chạy quảng cáo" : player.paused ? "Tạm dừng" : "Đang phát";
-  $("title").textContent = player ? player.title : "Chưa phát gì";
-  $("time").textContent = player ? `${clock(player.time)} / ${clock(player.duration)}` : "0:00 / 0:00";
+  const playing = !!player && !player.paused;
+  $("status").textContent = $("barStatus").textContent = !player ? "Đang chờ bài" :
+    player.ad ? "Đang chạy quảng cáo" : playing ? "Đang phát" : "Tạm dừng";
+  $("title").textContent = player ? player.title : "Hôm nay nghe gì?";
+  $("barTitle").textContent = $("barTitle").title = player ? player.title : "Chưa phát gì";
+  $("elapsed").textContent = player ? clock(player.time) : "0:00";
+  $("duration").textContent = player ? clock(player.duration) : "0:00";
   $("progress").value = player && player.duration ? player.time / player.duration : 0;
-  $("pause").textContent = player && !player.paused ? "Tạm dừng" : "Phát";
-  $("cover").hidden = !(player && player.id);
-  if (player && player.id && $("cover").dataset.id !== player.id) {
-    $("cover").dataset.id = player.id;
-    $("cover").src = thumbnail(player.id);
+  $("pauseIcon").setAttribute("href", playing ? "#i-pause" : "#i-play");
+  $("pause").setAttribute("aria-label", playing ? "Tạm dừng" : "Phát");
+  const id = player && player.id;
+  for (const image of [$("cover"), $("mini"), $("ambient")]) {
+    image.hidden = !id;
+    if (id && image.dataset.id !== id) {
+      image.dataset.id = id;
+      image.src = thumbnail(id);
+    }
   }
+  $("noCover").toggleAttribute("hidden", !!id);
   if (player && document.activeElement !== $("volume")) $("volume").value = player.volume;
 
   const key = JSON.stringify(state.queue);
@@ -232,28 +408,33 @@ async function refresh() {
   drawQueue();
 }
 
-$("search").onsubmit = event => {
-  event.preventDefault();
-  run($("find"), async () => {
+function search(control, query) {
+  run(control, async () => {
     say("Đang tìm…");
     try {
-      found = await api("search", { q: $("q").value });
+      found = await api("search", { q: query });
     } finally {
       say("");
     }
     if (!found.length) say("Không tìm thấy bài nào. Thử tên khác hoặc dán link.");
     $("found").hidden = !found.length;
     $("addAll").hidden = found.length < 2;
-    $("results").replaceChildren(...found.map(track => row(track,
-      button("Phát", track, async () => {
-        say(`Đang mở “${track.title}”…`);
-        try { await api("play", track); } finally { say(""); }
-      }),
-      button("Thêm", track, async () => {
-        await api("queue", { items: [track] });
-        say(`Đã thêm “${track.title}”.`);
-      }))));
+    $("results").replaceChildren(...found.map(card));
+    if (found.length) $("found").scrollIntoView({ block: "nearest" });
   });
+}
+
+$("moods").append(...MOODS.map(([text, query, hue]) => {
+  const tile = element("button", { className: "mood" });
+  tile.style.setProperty("--hue", hue);
+  tile.append(icon("music"), text);
+  tile.onclick = () => { $("q").value = query; search(tile, query); };
+  return tile;
+}));
+
+$("search").onsubmit = event => {
+  event.preventDefault();
+  search($("find"), $("q").value);
 };
 
 $("login").onsubmit = async event => {
@@ -283,8 +464,9 @@ $("clear").onclick = () => run($("clear"), async () => {
   say(`Đã xoá ${removed.length} bài.`, () => api("queue", { items: removed }));
 });
 $("undo").onclick = () => run($("undo"), async () => {
-  if (!undo) return;
-  await undo();
+  const work = undo;
+  if (!work) return;
+  await work();
   say("Đã hoàn tác.");
   $("queueTitle").focus();
 });
@@ -292,7 +474,7 @@ $("pause").onclick = () => run($("pause"), () => api("pause", {}));
 $("next").onclick = () => run($("next"), () => api("next", {}));
 $("volume").onchange = () => run($("volume"), () => api("volume", { value: $("volume").value }));
 
-const lost = () => { $("status").textContent = "Mất kết nối tới máy phát"; };
+const lost = () => { $("status").textContent = $("barStatus").textContent = "Mất kết nối tới máy phát"; };
 setInterval(() => { if ($("gate").hidden) refresh().catch(lost); }, 2000);
 refresh().catch(lost);
 </script>
