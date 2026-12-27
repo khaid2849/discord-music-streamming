@@ -3,156 +3,151 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#4d5461">
+<meta name="theme-color" content="#000000">
 <title>Đâu đâu cũng là em · Music remote</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ff6fcb%22/%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%237a63e8%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233cc9e0%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M14%2025h8l12-10v34L22%2039h-8z%22/%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22%20d%3D%22M40%2024q7%208%200%2016M47%2018q12%2014%200%2028%22/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/png;base64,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">
 <meta name="apple-mobile-web-app-title" content="Listen along">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
 <style>
-  :root { --ink: #fff; --dark: #171a22; --soft: #d7dbe3; --bar: linear-gradient(90deg, #ff6fcb, #7a63e8 45%, #66e6ee); }
+  :root { --ink: #0b0b0b; --board: #e6e6e6; --soft: #565656; }
   * { box-sizing: border-box; }
-  body { display: flow-root; margin: 0; min-height: 100vh; background: #e0e4e6; color: var(--ink); font: 500 15px/1.45 Manrope, system-ui, sans-serif; }
+  body { display: flow-root; margin: 0; min-height: 100vh; background: #000; color: var(--ink); font: 400 21px/1.15 VT323, ui-monospace, monospace; }
   [hidden] { display: none !important; }
-  h1, h2, p, ul { margin: 0; }
+  h1, h2, h3, p, ul { margin: 0; }
   ul { list-style: none; padding: 0; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 
-  button, input { font: inherit; color: inherit; }
+  button, input { font: inherit; letter-spacing: inherit; color: inherit; }
   button {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    min-width: 44px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px;
-    background: rgb(255 255 255 / .16); font-weight: 700; cursor: pointer; touch-action: manipulation;
+    min-width: 44px; min-height: 44px; padding: 0 18px; border: 2px solid var(--ink); border-radius: 999px;
+    background: transparent; cursor: pointer; touch-action: manipulation;
     transition: transform .15s, background-color .2s;
   }
-  button:hover { background: rgb(255 255 255 / .28); }
+  button:hover { background: rgb(0 0 0 / .08); }
   button:active { transform: scale(.95); }
-  button[aria-busy] { opacity: .55; cursor: progress; }
-  button.solid, button.solid:hover { background: #fff; color: var(--dark); }
+  button[aria-busy] { opacity: .5; cursor: progress; }
+  button.solid, button.solid:hover { background: var(--ink); color: #fff; }
   button.icon { width: 44px; padding: 0; }
-  button.bare { background: transparent; }
-  button.bare:hover { background: rgb(127 127 140 / .22); }
+  button.bare { border-color: transparent; }
+  h1, h2, h3, .brand { font-weight: 400; -webkit-text-stroke: .7px currentColor; }
   svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
-  :focus-visible { outline: 3px solid #7cf3ff; outline-offset: 2px; }
+  :focus-visible { outline: 3px solid #1a56ff; outline-offset: 2px; }
 
   .stage {
-    position: relative; isolation: isolate; overflow: clip;
-    margin: 24px; height: calc(100vh - 48px); min-height: 660px; border-radius: 40px; padding: 32px 40px;
-    background: linear-gradient(165deg, #868b92 0%, #525967 45%, #1a2133 100%);
-    box-shadow: 0 30px 60px -20px rgb(30 38 56 / .5);
+    display: grid; gap: 18px 28px; margin: 32px; height: calc(100vh - 64px); min-height: 660px; padding: 24px 32px 24px 16px;
+    border-radius: 28px; background: var(--board); overflow: clip;
+    grid-template-columns: 56px minmax(300px, 1fr) minmax(0, 1.2fr); grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "bar bar bar" "rail player side";
   }
+  .bar { grid-area: bar; display: flex; align-items: center; gap: 24px; padding-left: 20px; min-width: 0; }
+  .brand { font-size: 32px; line-height: 1; white-space: nowrap; text-transform: uppercase; }
+  .search { display: flex; align-items: center; gap: 8px; flex: 1; max-width: 460px; min-width: 0; padding: 0 3px 0 14px; border: 2px solid var(--ink); border-radius: 999px; }
+  .search:focus-within { box-shadow: 0 0 0 3px #1a56ff; }
+  .search input { flex: 1; min-width: 0; height: 40px; border: 0; background: transparent; outline: 0; }
+  .search input::placeholder { color: var(--soft); }
+  .search button { min-height: 36px; margin: 2px 0; }
+  .lang { margin-left: auto; border-radius: 10px; padding: 0; width: 46px; }
 
-  .bar { position: relative; z-index: 3; display: flex; align-items: center; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; line-height: .95; letter-spacing: -.02em; }
-  .brand .mark { width: 46px; height: 46px; fill: none; }
-  .mark path:first-of-type { fill: #fff; }
-  .lang { margin-left: auto; min-height: 48px; width: 48px; padding: 0; }
-  .orbit { position: absolute; z-index: 0; left: 52%; top: 56%; width: min(62vh, 46vw); aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; }
-  .ring, .disc { position: absolute; border-radius: 50%; }
-  .ring {
-    inset: -22%;
-    background: conic-gradient(from 200deg, transparent, rgb(255 255 255 / .6), rgb(255 130 210 / .45), rgb(130 225 255 / .45), transparent 45%, rgb(255 255 255 / .3) 70%, rgb(200 160 255 / .35), transparent);
-    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 30px), #000 calc(100% - 29px));
-    mask: radial-gradient(farthest-side, transparent calc(100% - 30px), #000 calc(100% - 29px));
-    animation: turn 26s linear infinite;
-  }
-  .ring.two { inset: -8% -30% -30% -2%; opacity: .6; animation-duration: 38s; animation-direction: reverse; }
-  .disc { inset: 0; overflow: hidden; background: linear-gradient(150deg, #3a4150, #0e1220); box-shadow: 0 40px 80px rgb(8 12 24 / .55), inset 0 0 0 1px rgb(255 255 255 / .2); }
-  .disc img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.12); animation: turn 40s linear infinite paused; }
-  .disc > svg { position: absolute; inset: 34%; width: 32%; height: 32%; opacity: .35; }
-  .stage.playing .disc img { animation-play-state: running; }
+  .rail { grid-area: rail; display: flex; flex-direction: column; align-items: center; gap: 26px; padding-top: 8px; }
+  .rail button { color: #8c8c8c; }
+  .rail button:hover, .rail button:focus-visible, .rail button:first-child { color: var(--ink); }
+  .rail svg { width: 28px; height: 28px; }
+
+  .player { grid-area: player; display: flex; flex-direction: column; min-width: 0; min-height: 0; max-width: 580px; width: 100%; }
+  .deck { flex: 1 1 0; min-height: 0; display: grid; place-items: center start; container-type: size; }
+  .deck svg { width: min(100cqw, 122cqh); height: auto; fill: initial; filter: drop-shadow(10px 18px 18px rgb(0 0 0 / .32)); }
+  .record { transform-box: view-box; transform-origin: 240px 235px; animation: turn 6s linear infinite paused; }
+  .playing .record { animation-play-state: running; }
+  .arm { transform-box: view-box; transform-origin: 480px 110px; transform: rotate(-8deg); transition: transform .9s ease; }
   @keyframes turn { to { rotate: 1turn; } }
 
-  #app { display: grid; gap: 16px 24px; padding: 24px; grid-template-columns: clamp(300px, 27vw, 370px) minmax(0, 1fr) clamp(280px, 25vw, 350px); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "bar bar bar" "find player queue"; }
-  #app > .bar { grid-area: bar; }
-  .player { grid-area: player; position: relative; z-index: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-  .art { flex: 1 1 0; min-height: 0; display: grid; place-items: center; container-type: size; }
-  .art .orbit { position: relative; left: auto; top: auto; transform: none; width: min(78cqw, 80cqh); }
-  .art .ring { inset: -13%; }
-  .art .ring.two { inset: -6% -17% -17% -2%; }
-  .headline { position: relative; text-align: center; margin: 8px 0 14px; text-shadow: 0 2px 14px rgb(8 12 24 / .7); }
-  .headline h1 { font-size: clamp(1.7rem, 3vw, 3rem); font-weight: 800; line-height: 1.08; letter-spacing: -.035em; padding-bottom: .08em; }
-  .headline h1.long { font-size: clamp(1.35rem, 2.1vw, 2.1rem); line-height: 1.15; }
-  .headline p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin-top: 2px; }
+  .headline { display: flex; align-items: flex-start; gap: 12px; margin-top: 18px; }
+  .headline > div { flex: 1; min-width: 0; }
+  .headline h1 { font-size: 52px; line-height: 1; -webkit-line-clamp: 1; }
+  .headline h1.long { font-size: 38px; -webkit-line-clamp: 2; }
+  #waiting { flex: none; border: 0; border-radius: 10px; padding: 0 6px; font-size: 36px; }
+  #waiting svg { width: 30px; height: 30px; }
+  .meta { display: flex; align-items: center; gap: 10px; margin-top: 8px; min-width: 0; }
+  .chip { flex: none; padding: 2px 14px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 19px; }
+  .meta p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--soft); }
+  .timeline { display: flex; align-items: center; gap: 14px; margin-top: 10px; font-size: 24px; font-variant-numeric: tabular-nums; }
+  #wave { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; height: 48px; }
+  #wave i { width: 3px; max-width: 1.2%; border-radius: 3px; background: #b3b3b3; }
+  #wave i.played { background: var(--ink); }
+  .controls { display: flex; justify-content: center; align-items: center; gap: 44px; margin-top: 8px; }
+  .controls button { width: 52px; min-height: 52px; padding: 0; }
+  .controls svg { width: 30px; height: 30px; }
+  .controls #pause { width: 76px; min-height: 76px; background: var(--ink); color: #fff; }
+  .volume { display: flex; align-items: center; gap: 10px; min-height: 30px; margin-top: 6px; }
+  input[type=range] { flex: 1; min-width: 0; accent-color: var(--ink); cursor: pointer; }
 
-  .card {
-    position: relative; width: min(520px, 100%); margin: 0 auto; padding: 16px 18px 12px;
-    border-radius: 28px; background: rgb(226 228 234 / .66); color: var(--dark); backdrop-filter: blur(26px) saturate(1.3);
-    box-shadow: 0 24px 50px rgb(8 12 24 / .3);
-  }
-  .card :focus-visible { outline-color: var(--dark); }
-  .now { display: flex; align-items: center; gap: 14px; min-width: 0; }
-  .thumb { flex: none; display: grid; place-items: center; width: 60px; height: 60px; overflow: hidden; border-radius: 18px; background: #2a303e; color: #fff; }
-  .thumb img { width: 100%; height: 100%; object-fit: cover; }
-  .now > div { min-width: 0; margin-right: auto; }
-  .now .name { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 700; }
-  .muted { color: #454a57; font-size: .82rem; font-variant-numeric: tabular-nums; }
-  .bars { display: flex; align-items: center; gap: 3px; height: 20px; flex: none; }
-  .bars i { width: 2px; height: 40%; background: currentColor; animation: beat .9s ease-in-out infinite alternate paused; }
-  .bars i:nth-child(2) { height: 90%; animation-delay: -.3s; } .bars i:nth-child(3) { height: 60%; animation-delay: -.6s; } .bars i:nth-child(4) { height: 100%; animation-delay: -.15s; }
-  .stage.playing .bars i { animation-play-state: running; }
-  @keyframes beat { to { height: 25%; } }
-  .timeline { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
-  progress { flex: 1; min-width: 0; height: 5px; border: 0; border-radius: 9px; overflow: hidden; background: #fff; appearance: none; }
-  progress::-webkit-progress-bar { background: #fff; }
-  progress::-webkit-progress-value { background: var(--bar); }
-  progress::-moz-progress-bar { background: var(--bar); }
-  .controls { display: flex; justify-content: center; align-items: center; gap: 26px; margin-top: 8px; }
-  .controls button { width: 56px; min-height: 56px; padding: 0; }
-  .controls svg { width: 32px; height: 32px; }
-  .volume { display: flex; align-items: center; gap: 10px; min-height: 30px; padding: 0 2px; }
-  input[type=range] { flex: 1; min-width: 0; accent-color: var(--dark); cursor: pointer; }
-
-  .panel { position: relative; z-index: 2; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 18px 14px 14px; border-radius: 28px; background: rgb(22 28 45 / .66); backdrop-filter: blur(30px); box-shadow: 0 24px 50px rgb(8 12 24 / .3); }
-  #findPanel { grid-area: find; }
-  #queuePanel { grid-area: queue; }
-  .panel-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 12px; padding: 0 4px; }
-  .panel-head h2 { margin-right: auto; font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; }
-  .scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .3) transparent; }
-  .search { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 18px; border-radius: 999px; background: #fff; color: var(--dark); }
-  .search:focus-within { box-shadow: 0 0 0 3px #7cf3ff; }
-  .search input { flex: 1; min-width: 0; height: 44px; border: 0; background: transparent; outline: 0; }
-  .search button, .search button:hover { background: var(--dark); color: #fff; }
-  .head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 4px 10px; }
-  .head h3 { margin: 0 auto 0 0; font-size: 1rem; font-weight: 800; }
-  .moods { display: flex; flex-wrap: wrap; gap: 8px; }
-  .moods button { min-height: 40px; padding: 0 14px; font-size: .87rem; }
-  .mood { background: linear-gradient(120deg, oklch(.55 .12 var(--hue)), oklch(.42 .09 calc(var(--hue) + 50))); }
-  .mood:hover { background: linear-gradient(120deg, oklch(.6 .13 var(--hue)), oklch(.48 .1 calc(var(--hue) + 50))); }
-  .tracks li { display: flex; align-items: center; gap: 8px; padding: 7px 4px; border-radius: 18px; }
-  .tracks li:hover, .tracks li:focus-within { background: rgb(255 255 255 / .08); }
-  .tracks img { flex: none; width: 64px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; background: rgb(255 255 255 / .1); }
-  .tracks .text { flex: 1; min-width: 0; }
-  .tracks .name { font-weight: 700; font-size: .9rem; }
-  .hint { color: var(--soft); font-size: .85rem; }
-  .grip { min-width: 28px; width: 28px; padding: 0; color: var(--soft); cursor: grab; touch-action: none; }
-  #queue li { gap: 4px; }
-  #queue img { width: 40px; aspect-ratio: 1; margin-right: 4px; }
-  #queue button.icon { min-width: 32px; width: 32px; }
+  .side { grid-area: side; display: flex; flex-direction: column; min-width: 0; min-height: 0; --cover: clamp(100px, 16vh, 180px); }
+  .side h2 { font-size: clamp(38px, 6.4vh, 60px); line-height: .95; }
+  .moods { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 12px; }
+  .moods button { min-height: 34px; padding: 0 12px; }
+  .moods button[aria-pressed=true] { background: var(--ink); color: #fff; }
+  .shelf { margin-top: 14px; min-width: 0; }
+  #foundHint { padding: 18px 16px; border: 2px dashed #9a9a9a; border-radius: 16px; color: var(--soft); text-align: center; }
+  .head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .head h3, .queue-head h3 { margin-right: auto; font-size: 32px; line-height: 1; }
+  .head h3 { font-size: 24px; }
+  .head button { min-height: 32px; min-width: 32px; }
+  .head .icon { width: 32px; }
+  #results { display: flex; gap: 8px; margin-top: 8px; padding-bottom: 6px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #999 transparent; }
+  #results li { position: relative; flex: none; width: var(--cover); }
+  #results img { display: block; width: var(--cover); height: var(--cover); object-fit: cover; border-radius: 16px; background: #c9c9c9; filter: grayscale(1) contrast(1.08); }
+  #results li > button { position: absolute; top: calc(var(--cover) - 44px); right: 6px; width: 38px; min-width: 38px; min-height: 38px; background: #fff; }
+  #results li > button.solid { right: 50px; background: var(--ink); }
+  #results .text { margin-top: 6px; text-align: center; }
+  .hint { color: var(--soft); font-size: 19px; }
+  .queue-head { display: flex; align-items: center; gap: 10px; margin: 14px 0 8px; }
+  #clear { border: 0; border-radius: 6px; padding: 0 4px; text-decoration: underline; text-underline-offset: 4px; }
+  .scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #999 transparent; }
+  #queue li { display: flex; align-items: center; gap: 10px; padding: 6px 4px; border-radius: 16px; }
+  #queue li:hover, #queue li:focus-within { background: rgb(0 0 0 / .06); }
+  #queue img { flex: none; width: 58px; height: 58px; object-fit: cover; border-radius: 12px; background: #c9c9c9; filter: grayscale(1) contrast(1.08); }
+  #queue .text { flex: 1; min-width: 0; }
+  #queue .name { font-size: 23px; line-height: 1; }
+  #queue button.icon { min-width: 40px; width: 40px; min-height: 40px; }
+  #queue button.grip { min-width: 26px; width: 26px; padding: 0; border: 0; border-radius: 8px; color: #777; cursor: grab; touch-action: none; }
   #queue .top.first { visibility: hidden; }
-  #queue li.dragging { background: rgb(255 255 255 / .2); box-shadow: 0 10px 26px rgb(8 12 24 / .45); }
+  #queue li.dragging { background: #fff; box-shadow: 0 10px 26px rgb(0 0 0 / .25); }
   #queue li.dragging .grip { cursor: grabbing; }
 
-  .toast { position: fixed; z-index: 20; left: 50%; top: 36px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100% - 24px); min-height: 52px; padding: 6px 8px 6px 22px; border-radius: 26px; background: #fff; color: var(--dark); font-weight: 700; box-shadow: 0 14px 40px rgb(8 12 24 / .45); }
-  .toast button { flex: none; background: var(--dark); color: #fff; }
+  .toast { position: fixed; z-index: 20; left: 50%; top: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100% - 24px); min-height: 50px; padding: 4px 6px 4px 22px; border: 2px solid #fff; border-radius: 26px; background: var(--ink); color: #fff; box-shadow: 0 14px 40px rgb(0 0 0 / .4); }
+  .toast button { flex: none; border-color: #fff; background: #fff; color: var(--ink); }
   .toast:has(#notice:empty):has(#error:empty):has(#undo[hidden]) { opacity: 0; pointer-events: none; }
-  #error:not(:empty) { color: #a3152b; }
+  #error:not(:empty) { color: #ffb4b4; }
 
-
-  @media (max-width: 999px) {
-    #app { grid-template-columns: minmax(0, 1fr) clamp(300px, 40vw, 380px); grid-template-rows: auto minmax(0, 3fr) minmax(0, 2fr); grid-template-areas: "bar bar" "player find" "player queue"; }
+  /* Short windows: give the height back to the queue. */
+  @media (max-height: 800px) and (min-width: 761px) {
+    .stage { margin: 16px; height: calc(100vh - 32px); }
+    #results .hint { display: none; }
+    .moods { flex-wrap: nowrap; overflow-x: auto; margin: 9px -3px 0; padding: 3px; scrollbar-width: thin; }
+    .moods button { flex: none; }
+    #queue img { width: 46px; height: 46px; }
+  }
+  @media (max-width: 1100px) {
+    .stage { grid-template-columns: minmax(300px, 1fr) minmax(0, 1fr); grid-template-areas: "bar bar" "player side"; margin: 16px; height: calc(100vh - 32px); padding: 20px; }
+    .rail { display: none; }
+    .bar { padding-left: 0; }
   }
   @media (max-width: 760px) {
-    body { background: #1a2133; }
-    .stage { margin: 0; height: auto; min-height: 100vh; border-radius: 0; padding: 16px 16px 24px; }
-    #app { display: flex; flex-direction: column; gap: 18px; height: auto; padding: 16px 12px 24px; }
-    .brand .mark { width: 34px; height: 34px; }
-    .art { flex: none; height: min(68vw, 320px); }
-    .headline h1 { font-size: clamp(1.8rem, 8vw, 2.6rem); }
-    .headline h1.long { font-size: clamp(1.4rem, 6vw, 2rem); }
-    .scroll { max-height: 60vh; }
+    .stage { display: flex; flex-direction: column; gap: 18px; margin: 0; height: auto; min-height: 100vh; border-radius: 0; padding: 14px 14px 24px; }
+    .bar { flex-wrap: wrap; gap: 10px; }
+    .brand { font-size: 24px; }
+    .lang { order: 2; }
+    .search { order: 3; flex: 1 0 100%; max-width: none; }
+    .player { max-width: none; }
+    .deck { flex: none; container-type: inline-size; display: block; }
+    .deck svg { width: 100%; }
+    .controls { gap: 30px; }
+    .side { --cover: 140px; }
+    .scroll { flex: none; max-height: 60vh; }
     .toast { top: auto; bottom: 16px; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
@@ -162,67 +157,97 @@
 <svg xmlns="http://www.w3.org/2000/svg" hidden>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4.500v16H6zM13.500 4H18v16h-4.500z"/></symbol>
-  <symbol id="i-next" viewBox="0 0 24 24"><path d="M2 6.200v11.600c0 .8.9 1.300 1.600.8L12 13v4.800c0 .8.9 1.300 1.600.8l8.400-5.800a1 1 0 0 0 0-1.600l-8.400-5.800c-.7-.5-1.600 0-1.600.8V11L3.600 5.400C2.900 4.900 2 5.400 2 6.200z"/></symbol>
-  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M22 6.200v11.600c0 .8-.9 1.300-1.600.8L12 13v4.800c0 .8-.9 1.300-1.600.8L2 12.800a1 1 0 0 1 0-1.600l8.400-5.800c.7-.5 1.600 0 1.600.8V11l8.400-5.600c.7-.5 1.600 0 1.600.8z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" d="M5 5l10 7-10 7z"/><path d="M17.500 4h2.500v16h-2.500z"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" d="M19 5L9 12l10 7z"/><path d="M4 4h2.500v16H4z"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M10.750 4h2.500v6.750H20v2.500h-6.750V20h-2.500v-6.750H4v-2.500h6.750z"/></symbol>
+  <symbol id="i-badge" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 2h16a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-4.500L12 23l-3.500-4H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm6.500 4v3h-3v3h3v3h3v-3h3V9h-3V6z"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.400 4.600 12 10.200l5.600-5.600 1.800 1.800-5.600 5.600 5.600 5.600-1.800 1.800-5.600-5.600-5.600 5.600-1.800-1.800 5.600-5.600-5.600-5.600z"/></symbol>
   <symbol id="i-volume" viewBox="0 0 24 24"><path d="M3 9h4l5.500-4.500v15L7 15H3zm12.500-1.200a5 5 0 0 1 0 8.400v-2.500a3 3 0 0 0 0-3.400zm0-4a9 9 0 0 1 0 16.400V18a7 7 0 0 0 0-12z"/></symbol>
   <symbol id="i-top" viewBox="0 0 24 24"><path d="M4 3h16v2.500H4zM12 7.500l7 7h-4.500V21h-5v-6.500H5z"/></symbol>
   <symbol id="i-grip" viewBox="0 0 24 24"><path d="M7 4h3v3H7zm7 0h3v3h-3zM7 10.500h3v3H7zm7 0h3v3h-3zM7 17h3v3H7zm7 0h3v3h-3z"/></symbol>
-  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 4.500 20 2v14.500a3.500 3.500 0 1 1-2-3.160V6.500l-7 1.600v10.400a3.500 3.500 0 1 1-2-3.160z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M12 2.500 2 11h3v10h5v-6h4v6h5V11h3z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" d="M10.500 4a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13zm4.800 11.300L21 21"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h12v2.500H3zm0 5.750h12v2.500H3zm0 5.750h8V19H3zM18 9v8.200a2.800 2.800 0 1 1-1.800-2.600V5l5.300-1.500V8z"/></symbol>
 </svg>
 
 <main class="stage" id="app">
   <header class="bar">
-    <div class="brand"><svg aria-hidden="true" class="mark" viewBox="0 0 64 64"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6fcb"/><stop offset=".5" stop-color="#7a63e8"/><stop offset="1" stop-color="#3cc9e0"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#g2)"/><path fill="#fff" d="M14 25h8l12-10v34L22 39h-8z"/><path fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" d="M40 24q7 8 0 16M47 18q12 14 0 28"/></svg><span>đâu đâu<br>cũng là em</span></div>
+    <div class="brand">đâu đâu cũng là em</div>
+    <form class="search" id="search">
+      <svg aria-hidden="true"><use href="#i-search"/></svg>
+      <input type="search" id="q" placeholder="Song name or YouTube link" aria-label="Song name or YouTube link" data-i18n-placeholder data-i18n-label required>
+      <button id="find" data-i18n>Search</button>
+    </form>
     <button class="lang" data-lang></button>
   </header>
 
-  <div class="player">
-    <div class="art" aria-hidden="true">
-      <div class="orbit">
-        <span class="ring"></span><span class="ring two"></span>
-        <span class="disc"><svg><use href="#i-music"/></svg><img id="cover" alt="" hidden></span>
-      </div>
+  <nav class="rail" aria-label="Shortcuts" data-i18n-label>
+    <button class="bare icon" id="goHome" aria-label="Home" title="Home" data-i18n-label data-i18n-title><svg aria-hidden="true"><use href="#i-home"/></svg></button>
+    <button class="bare icon" id="goSearch" aria-label="Search" title="Search" data-i18n-label data-i18n-title><svg aria-hidden="true"><use href="#i-search"/></svg></button>
+    <button class="bare icon" id="goQueue" aria-label="Queue" title="Queue" data-i18n-label data-i18n-title><svg aria-hidden="true"><use href="#i-list"/></svg></button>
+  </nav>
+
+  <section class="player" aria-label="Player" data-i18n-label>
+    <div class="deck" aria-hidden="true">
+      <svg viewBox="0 0 576 470">
+        <defs>
+          <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9d9d9"/><stop offset=".45" stop-color="#8f8f8f"/><stop offset=".7" stop-color="#b9b9b9"/><stop offset="1" stop-color="#7d7d7d"/></linearGradient>
+          <radialGradient id="knob" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fafafa"/><stop offset="1" stop-color="#6f6f6f"/></radialGradient>
+          <clipPath id="labelClip"><circle cx="240" cy="235" r="66"/></clipPath>
+        </defs>
+        <rect x="4" y="4" width="568" height="462" rx="34" fill="url(#metal)" stroke="#4a4a4a" stroke-width="3"/>
+        <rect x="12" y="12" width="552" height="446" rx="28" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
+        <g fill="url(#knob)" stroke="#444" stroke-width="2"><circle cx="32" cy="32" r="8"/><circle cx="544" cy="32" r="8"/><circle cx="32" cy="438" r="8"/><circle cx="544" cy="438" r="8"/></g>
+        <circle cx="240" cy="235" r="212" fill="#262626" stroke="#dcdcdc" stroke-width="3"/>
+        <circle cx="240" cy="235" r="204" fill="none" stroke="#e4e4e4" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 9"/>
+        <circle cx="240" cy="235" r="196" fill="none" stroke="#9a9a9a" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 7"/>
+        <g class="record">
+          <circle cx="240" cy="235" r="189" fill="#141414"/>
+          <g fill="none" stroke="#2e2e2e" stroke-width="1.5"><circle cx="240" cy="235" r="174"/><circle cx="240" cy="235" r="158"/><circle cx="240" cy="235" r="142"/><circle cx="240" cy="235" r="124"/><circle cx="240" cy="235" r="106"/><circle cx="240" cy="235" r="88"/></g>
+          <path d="M240 235 118 91A189 189 0 0 1 196 51zM240 235l122 144a189 189 0 0 1-78 40z" fill="#fff" opacity=".07"/>
+          <path d="M174 235a66 66 0 0 1 132 0z" fill="#9d9d9d"/><path d="M174 235a66 66 0 0 0 132 0z" fill="#ece8de"/>
+          <text x="240" y="274" text-anchor="middle" font-size="18" fill="#222">33⅓ RPM</text>
+          <image id="cover" x="174" y="169" width="132" height="132" preserveAspectRatio="xMidYMid slice" clip-path="url(#labelClip)" style="filter: grayscale(1) contrast(1.1)" hidden/>
+          <circle cx="240" cy="235" r="8" fill="url(#knob)"/>
+        </g>
+        <g fill="url(#knob)" stroke="#3c3c3c" stroke-width="3"><circle cx="480" cy="110" r="54"/><circle cx="480" cy="110" r="36"/></g>
+        <g class="arm">
+          <rect x="462" y="30" width="36" height="46" rx="6" fill="url(#metal)" stroke="#222" stroke-width="3"/>
+          <path d="M480 62V110C488 190 476 250 462 278S420 326 392 350" fill="none" stroke="#111" stroke-width="12" stroke-linecap="round"/>
+          <circle cx="480" cy="110" r="21" fill="url(#knob)" stroke="#333" stroke-width="3"/>
+          <g transform="rotate(48 385 356)"><rect x="369" y="336" width="32" height="50" rx="7" fill="#dedede" stroke="#222" stroke-width="3"/><path d="M377 348h16M377 358h16M377 368h16" stroke="#333" stroke-width="4" stroke-dasharray="4 2"/></g>
+        </g>
+        <rect x="514" y="212" width="16" height="96" rx="8" fill="#777" stroke="#444" stroke-width="2"/><rect x="508" y="240" width="28" height="18" rx="4" fill="url(#knob)" stroke="#333" stroke-width="2"/>
+        <circle cx="520" cy="360" r="24" fill="url(#knob)" stroke="#333" stroke-width="3"/><path d="M520 360 508 343" stroke="#222" stroke-width="4"/>
+        <rect x="508" y="404" width="26" height="36" rx="4" fill="#222"/><rect x="514" y="410" width="14" height="14" fill="#777"/><circle cx="521" cy="432" r="3" fill="#e0524a"/>
+      </svg>
     </div>
 
     <div class="headline">
-      <h1 class="clamp" id="title"></h1>
-      <p id="subtitle"></p>
-    </div>
-
-    <section class="card" aria-label="Player" data-i18n-label>
-    <div class="now">
-      <span class="thumb"><svg aria-hidden="true" id="noCover"><use href="#i-music"/></svg><img id="mini" alt="" hidden></span>
       <div>
-        <span class="name" id="barTitle"></span>
-        <span class="muted" id="status"></span>
+        <h1 class="clamp" id="title"></h1>
+        <div class="meta"><span class="chip" id="status"></span><p id="subtitle"></p></div>
       </div>
-      <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <button id="waiting"><svg aria-hidden="true"><use href="#i-badge"/></svg><span id="waitingCount">0</span></button>
     </div>
     <div class="timeline">
-      <span class="muted" id="elapsed">0:00</span>
-      <progress id="progress" max="1" value="0" aria-label="Song progress" data-i18n-label></progress>
-      <span class="muted" id="remaining">-0:00</span>
+      <span id="elapsed">0:00</span>
+      <div id="wave" role="progressbar" aria-label="Song progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-i18n-label></div>
+      <span id="duration">0:00</span>
     </div>
     <div class="controls">
       <button class="bare" id="prev" aria-label="Previous song" title="Previous song" data-i18n-label data-i18n-title><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
-      <button class="bare" id="pause" aria-label="Play"><svg aria-hidden="true"><use id="pauseIcon" href="#i-play"/></svg></button>
+      <button id="pause" aria-label="Play"><svg aria-hidden="true"><use id="pauseIcon" href="#i-play"/></svg></button>
       <button class="bare" id="next" aria-label="Next song" title="Next song" data-i18n-label data-i18n-title><svg aria-hidden="true"><use href="#i-next"/></svg></button>
     </div>
     <label class="volume"><svg aria-hidden="true"><use href="#i-volume"/></svg><span class="sr" data-i18n>Volume</span><input type="range" id="volume" min="0" max="100" value="100"></label>
   </section>
-  </div>
 
-  <aside class="panel" id="findPanel" aria-labelledby="findTitle">
-    <div class="panel-head"><h2 id="findTitle" data-i18n>Find music</h2></div>
-    <form class="search" id="search">
-      <input type="search" id="q" placeholder="Song name or YouTube link" aria-label="Song name or YouTube link" data-i18n-placeholder data-i18n-label required>
-      <button id="find" data-i18n>Search</button>
-    </form>
-    <div class="scroll">
-      <div class="head"><h3 data-i18n>Quick picks</h3></div>
-      <div class="moods" id="moods"></div>
+  <section class="side">
+    <h2 data-i18n>Music categories</h2>
+    <div class="moods" id="moods"></div>
+    <div class="shelf">
+      <p id="foundHint" data-i18n>Pick a category or search to see songs here.</p>
       <section id="found" aria-label="Search results" data-i18n-label hidden>
         <div class="head">
           <h3 data-i18n>Results</h3>
@@ -232,18 +257,15 @@
         <ul class="tracks" id="results"></ul>
       </section>
     </div>
-  </aside>
-
-  <aside class="panel" id="queuePanel" aria-labelledby="queueTitle">
-    <div class="panel-head">
-      <h2 id="queueTitle" tabindex="-1"></h2>
+    <div class="queue-head">
+      <h3 id="queueTitle" tabindex="-1"></h3>
       <button id="clear" hidden data-i18n>Clear all</button>
     </div>
     <div class="scroll">
       <ul class="tracks" id="queue"></ul>
       <p class="hint" id="empty" hidden data-i18n>Nothing is waiting. Press the plus next to a song.</p>
     </div>
-  </aside>
+  </section>
 </main>
 
 <div class="toast">
@@ -259,16 +281,19 @@ let found = [], queue = [], shownQueue = "", shownTitle = null, dragging = false
 // English is the key; a missing entry falls back to it.
 const VI = {
   "Music remote": "Điều khiển nhạc",
-  "Find music": "Tìm nhạc", "Queue": "Hàng đợi", "Player": "Trình phát",
-  "Nothing playing": "Chưa phát gì", "Connecting…": "Đang kết nối…", "Waiting for a song": "Đang chờ bài",
+  "Music categories": "Thể loại nhạc", "Shortcuts": "Lối tắt", "Home": "Trang chính",
+  "Pick a category or search to see songs here.": "Chọn thể loại hoặc tìm kiếm để thấy bài hát ở đây.",
+  "{n} songs waiting": "{n} bài đang chờ",
+  "Queue": "Hàng đợi", "Player": "Trình phát",
+  "Connecting…": "Đang kết nối…", "Waiting for a song": "Đang chờ bài",
   "Playing an ad": "Đang chạy quảng cáo", "Playing": "Đang phát", "Paused": "Tạm dừng",
   "Lost the connection to the player": "Mất kết nối tới máy phát",
   "Song progress": "Tiến độ bài hát", "Previous song": "Bài trước", "Next song": "Bài tiếp",
   "Play": "Phát", "Pause": "Tạm dừng", "Volume": "Âm lượng",
   "What are we playing today?": "Hôm nay nghe gì?",
-  "Pick a song in “Find music” for the room.": "Chọn một bài ở “Tìm nhạc” cho cả phòng.",
+  "Search for a song or pick a category.": "Tìm một bài hoặc chọn thể loại.",
   "Song name or YouTube link": "Tên bài hoặc link YouTube", "Search": "Tìm",
-  "Quick picks": "Chọn nhanh theo gu", "Search results": "Kết quả tìm kiếm", "Results": "Kết quả",
+  "Search results": "Kết quả tìm kiếm", "Results": "Kết quả",
   "Add all": "Thêm tất cả", "Close results": "Đóng kết quả", "Clear all": "Xoá hết", "Undo": "Hoàn tác",
   "Nothing is waiting. Press the plus next to a song.": "Chưa có bài nào chờ. Bấm dấu cộng cạnh một bài.",
   "Move to top": "Đưa lên đầu", "Reorder": "Đổi thứ tự", "Drag to reorder, or use the arrow keys": "Kéo để đổi thứ tự, hoặc dùng phím mũi tên",
@@ -286,12 +311,11 @@ const VI = {
 let lang = localStorage.getItem("lang") === "vi" ? "vi" : "en";
 const t = (key, values = {}) => (lang === "vi" && VI[key] || key).replace(/\{(\w+)\}/g, (_, name) => values[name]);
 
-// [label, search phrase, hue]
+// [label, search phrase]
 const MOODS = [
-  ["V-Pop", "nhạc trẻ hay nhất", 20], ["Lofi chill", "lofi chill việt", 200],
-  ["US-UK", "US-UK top hits", 250], ["Viet rap", "rap việt hay nhất", 55],
-  ["Bolero", "nhạc bolero trữ tình", 350], ["EDM", "EDM remix hay nhất", 305],
-  ["Acoustic", "acoustic việt nhẹ nhàng", 150], ["K-Pop", "kpop hits playlist", 0],
+  ["V-Pop", "nhạc trẻ hay nhất"], ["Lofi chill", "lofi chill việt"], ["US-UK", "US-UK top hits"],
+  ["Viet rap", "rap việt hay nhất"], ["Bolero", "nhạc bolero trữ tình"], ["EDM", "EDM remix hay nhất"],
+  ["Acoustic", "acoustic việt nhẹ nhàng"], ["K-Pop", "kpop hits playlist"],
 ];
 
 async function api(path, body) {
@@ -464,6 +488,8 @@ function drawQueue() {
     return item;
   }));
   $("queueTitle").textContent = queue.length ? t("Queue ({n} songs)", { n: queue.length }) : t("Queue");
+  $("waitingCount").textContent = queue.length;
+  $("waiting").setAttribute("aria-label", t("{n} songs waiting", { n: queue.length }));
   $("clear").hidden = !queue.length;
   $("empty").hidden = !!queue.length;
 }
@@ -475,17 +501,29 @@ function headline(title) {
   // Drop "(Official Video)" and friends, unless that is all there is.
   const clean = title.replace(/\s*[([【].*?[)\]】]/g, "").trim() || title;
   const [big, ...rest] = (clean || t("What are we playing today?")).split(/\s+[-–|]\s+/);
-  $("title").textContent = big + (title ? "*" : "");
+  $("title").textContent = big;
   $("title").title = title || "";
   $("title").classList.toggle("long", big.length > 16);
-  $("subtitle").textContent = title ? rest.join(" · ") : t("Pick a song in “Find music” for the room.");
+  $("subtitle").textContent = title ? rest.join(" · ") : t("Search for a song or pick a category.");
 }
 
-// Not every video has the large cover; YouTube then answers with a tiny grey one.
-$("cover").onload = () => {
-  const cover = $("cover");
-  if (cover.naturalWidth <= 120 && !cover.src.endsWith("mqdefault.jpg")) cover.src = thumbnail(cover.dataset.id);
-};
+// The bars are decoration, not the real waveform; each song keeps its own shape.
+const BARS = 56;
+let waveOf = null;
+function drawProgress(id, ratio) {
+  if (id !== waveOf) {
+    waveOf = id;
+    let n = [...id].reduce((sum, letter) => (Math.imul(sum, 31) + letter.charCodeAt(0)) >>> 0, 7);
+    $("wave").replaceChildren(...Array.from({ length: BARS }, () => {
+      n = (Math.imul(n, 1103515245) + 12345) >>> 0;
+      const bar = element("i");
+      bar.style.height = 20 + (n >>> 16) % 81 + "%";
+      return bar;
+    }));
+  }
+  [...$("wave").children].forEach((bar, index) => bar.classList.toggle("played", index < ratio * BARS));
+  $("wave").setAttribute("aria-valuenow", Math.round(ratio * 100));
+}
 
 async function refresh() {
   const state = await api("state");
@@ -495,21 +533,20 @@ async function refresh() {
   $("status").textContent = t(!player ? "Waiting for a song" :
     player.ad ? "Playing an ad" : playing ? "Playing" : "Paused");
   headline(player ? player.title : "");
-  $("barTitle").textContent = $("barTitle").title = player ? player.title : t("Nothing playing");
+  const ratio = player && player.duration ? Math.min(1, player.time / player.duration) : 0;
   $("elapsed").textContent = player ? clock(player.time) : "0:00";
-  $("remaining").textContent = "-" + (player ? clock(Math.max(0, player.duration - player.time)) : "0:00");
-  $("progress").value = player && player.duration ? player.time / player.duration : 0;
+  $("duration").textContent = player ? clock(player.duration) : "0:00";
+  drawProgress((player && player.id) || "", ratio);
+  // The needle rests beside the record, and tracks inwards while the song plays.
+  document.querySelector(".arm").style.transform = `rotate(${playing ? 4 + 18 * ratio : -8}deg)`;
   $("pauseIcon").setAttribute("href", playing ? "#i-pause" : "#i-play");
   $("pause").setAttribute("aria-label", t(playing ? "Pause" : "Play"));
   const id = player && player.id;
-  for (const [image, size] of [[$("cover"), "maxresdefault"], [$("mini"), "mqdefault"]]) {
-    image.hidden = !id;
-    if (id && image.dataset.id !== id) {
-      image.dataset.id = id;
-      image.src = thumbnail(id, size);
-    }
+  $("cover").toggleAttribute("hidden", !id);
+  if (id && $("cover").dataset.id !== id) {
+    $("cover").dataset.id = id;
+    $("cover").setAttribute("href", thumbnail(id));
   }
-  $("noCover").toggleAttribute("hidden", !!id);
   if (player && document.activeElement !== $("volume")) $("volume").value = player.volume;
 
   const key = JSON.stringify(state.queue);
@@ -529,18 +566,27 @@ function search(control, query) {
       say("");
     }
     if (!found.length) say(t("No songs found. Try another name or paste a link."));
-    $("found").hidden = !found.length;
+    showResults(!!found.length);
     $("addAll").hidden = found.length < 2;
     $("results").replaceChildren(...found.map(resultRow));
     if (found.length) $("found").scrollIntoView({ block: "nearest" });
   });
 }
 
-$("moods").append(...MOODS.map(([text, query, hue]) => {
+function showResults(shown) {
+  $("found").hidden = !shown;
+  $("foundHint").hidden = shown;
+}
+
+$("moods").append(...MOODS.map(([text, query]) => {
   const chip = element("button", { className: "mood", textContent: text });
   chip.dataset.i18n = "";
-  chip.style.setProperty("--hue", hue);
-  chip.onclick = () => { $("q").value = query; search(chip, query); };
+  chip.setAttribute("aria-pressed", "false");
+  chip.onclick = () => {
+    for (const other of $("moods").children) other.setAttribute("aria-pressed", other === chip);
+    $("q").value = query;
+    search(chip, query);
+  };
   return chip;
 }));
 
@@ -549,7 +595,20 @@ $("search").onsubmit = event => {
   search($("find"), $("q").value);
 };
 
-$("close").onclick = () => { $("found").hidden = true; $("q").focus(); };
+$("close").onclick = () => { showResults(false); $("q").focus(); };
+$("goHome").onclick = () => {
+  showResults(false);
+  $("q").value = "";
+  for (const chip of $("moods").children) chip.setAttribute("aria-pressed", "false");
+  $("queue").parentElement.scrollTop = 0;
+  scrollTo(0, 0);
+};
+$("goSearch").onclick = () => $("q").focus();
+$("goQueue").onclick = $("waiting").onclick = () => {
+  $("queue").parentElement.scrollTop = 0;
+  $("queueTitle").scrollIntoView({ block: "nearest" });
+  $("queueTitle").focus();
+};
 $("addAll").onclick = () => run($("addAll"), async () => {
   await api("queue", { items: found });
   say(t("Added {n} songs.", { n: found.length }));
@@ -599,7 +658,6 @@ function translate() {
   say("");
   $("error").textContent = "";
   $("status").textContent = t("Connecting…");
-  $("barTitle").textContent = t("Nothing playing");
   headline("");
   drawQueue();
   $("results").replaceChildren(...found.map(resultRow));
